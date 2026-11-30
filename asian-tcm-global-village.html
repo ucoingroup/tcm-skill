@@ -1,0 +1,1623 @@
+<!DOCTYPE html>
+<html lang="zh-CN" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>亚洲中医 · 数字地球村 | Asian TCM · Digital Global Village</title>
+<style>
+  :root { --radius: 18px; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.75;
+    transition: background .45s ease, color .45s ease;
+    text-align: start;
+  }
+  body[data-style="ink"] {
+    --bg: #f7f2ea; --surface: #fffdf8; --surface-2: #f3e9db;
+    --ink: #2c2521; --muted: #6f6358; --accent: #a2352e; --accent-2: #b08a3e;
+    --border: #e6d9c8; --shadow: 0 14px 40px rgba(90,60,35,.10);
+    --font: "Noto Serif SC", "Songti SC", Georgia, serif;
+    --glow: rgba(162,53,46,.14);
+  }
+  body[data-style="village"] {
+    --bg: #f1f7f1; --surface: #ffffff; --surface-2: #e6f1e8;
+    --ink: #1e3329; --muted: #5c7465; --accent: #2f7d58; --accent-2: #88a95f;
+    --border: #d9e8dc; --shadow: 0 14px 40px rgba(38,90,60,.10);
+    --font: "Noto Sans SC", "PingFang SC", system-ui, sans-serif;
+    --glow: rgba(47,125,88,.14);
+  }
+  body[data-style="cosmos"] {
+    --bg: #0b1220; --surface: #141d2f; --surface-2: #1c2942;
+    --ink: #e9f1fb; --muted: #a2b2c9; --accent: #55d6c7; --accent-2: #f0c66a;
+    --border: #2b3a55; --shadow: 0 18px 48px rgba(0,0,0,.35);
+    --font: "Inter", "Segoe UI", system-ui, sans-serif;
+    --glow: rgba(85,214,199,.18);
+  }
+  .topbar {
+    position: sticky; top: 0; z-index: 20;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 14px;
+    padding: 12px clamp(16px, 4vw, 56px);
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.02rem; white-space: nowrap; }
+  .brand-mark {
+    width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center;
+    background: var(--accent); color: #fff; font-size: 1rem; box-shadow: 0 6px 16px var(--glow);
+  }
+  .nav { display: flex; flex-wrap: wrap; gap: 4px; margin-inline-start: auto; }
+  .nav a {
+    color: var(--muted); text-decoration: none; font-size: .9rem;
+    padding: 7px 11px; border-radius: 10px; transition: .2s;
+  }
+  .nav a:hover { color: var(--accent); background: var(--surface-2); }
+  .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  select, .style-switch button {
+    font: inherit; font-size: .84rem; color: var(--ink);
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 7px 10px; cursor: pointer;
+  }
+  .style-switch { display: flex; gap: 4px; }
+  .style-switch button[aria-pressed="true"] {
+    background: var(--accent); border-color: var(--accent); color: #fff;
+  }
+  main { display: block; }
+  section { padding: clamp(56px, 8vw, 100px) clamp(16px, 6vw, 88px); max-width: 1240px; margin: 0 auto; }
+  .hero { display: grid; grid-template-columns: 1.25fr .75fr; gap: 44px; align-items: center; min-height: 76vh; }
+  .pill {
+    display: inline-block; font-size: .82rem; letter-spacing: .04em;
+    color: var(--accent); background: var(--surface-2);
+    border: 1px solid var(--border); padding: 6px 14px; border-radius: 999px;
+  }
+  h1 { font-size: clamp(2.2rem, 5.2vw, 4.1rem); line-height: 1.22; margin: 22px 0 18px; letter-spacing: -.02em; }
+  h1 em { font-style: normal; color: var(--accent); }
+  .lead { font-size: clamp(1rem, 1.5vw, 1.18rem); color: var(--muted); max-width: 42em; margin: 0 0 30px; }
+  .cta-row { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px; text-decoration: none;
+    padding: 12px 22px; border-radius: 12px; font-weight: 700; font-size: .95rem;
+    border: 1px solid var(--accent); transition: transform .2s, box-shadow .2s;
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 10px 24px var(--glow); }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-ghost { color: var(--accent); background: transparent; }
+  .hero-art { position: relative; display: grid; place-items: center; min-height: 320px; }
+  .orb { position: relative; width: 268px; height: 268px; display: grid; place-items: center; }
+  .orb::before, .orb::after { content: ""; position: absolute; border-radius: 50%; border: 1px solid var(--accent); opacity: .35; }
+  .orb::before { inset: 0; }
+  .orb::after { inset: 34px; border-style: dashed; }
+  .orb-core {
+    width: 148px; height: 148px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--surface); border: 2px solid var(--accent);
+    box-shadow: 0 0 0 12px var(--glow); font-size: 2.6rem; color: var(--accent);
+  }
+  .orb-tag {
+    position: absolute; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 999px; padding: 6px 13px; font-size: .78rem; color: var(--muted);
+    box-shadow: var(--shadow);
+  }
+  .orb-tag.t1 { top: 4%; inset-inline-end: -6%; }
+  .orb-tag.t2 { bottom: 10%; inset-inline-start: -10%; }
+  body[data-style="ink"] .orb-core { border-radius: 24px 24px 44px 24px; transform: rotate(-6deg); }
+  body[data-style="ink"] .orb-core span { transform: rotate(6deg); }
+  body[data-style="village"] .orb-core { border-radius: 46% 54% 52% 48% / 52% 46% 54% 48%; }
+  body[data-style="cosmos"] .orb::before { box-shadow: 0 0 40px var(--glow); }
+  body[data-style="cosmos"] .orb-core { background: radial-gradient(circle at 35% 30%, var(--surface-2), var(--surface)); }
+  .sec-head { max-width: 46em; margin-bottom: 34px; }
+  h2 { font-size: clamp(1.7rem, 3vw, 2.5rem); line-height: 1.3; margin: 0 0 12px; }
+  h2::before { content: ""; display: inline-block; width: 7px; height: 22px; border-radius: 4px; background: var(--accent); margin-inline-end: 12px; vertical-align: -3px; }
+  .sec-head p { color: var(--muted); margin: 0; }
+  .grid { display: grid; gap: 18px; }
+  .grid-3 { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+  .grid-2 { grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 26px; box-shadow: var(--shadow); transition: transform .25s, border-color .25s;
+  }
+  .card:hover { transform: translateY(-5px); border-color: var(--accent); }
+  .card-num {
+    display: inline-grid; place-items: center; min-width: 38px; height: 38px; padding: 0 8px;
+    border-radius: 11px; background: var(--surface-2); color: var(--accent);
+    font-weight: 800; margin-bottom: 14px; font-size: .95rem;
+  }
+  .card h3 { margin: 0 0 10px; font-size: 1.1rem; line-height: 1.45; }
+  .card p { margin: 0; color: var(--muted); font-size: .96rem; }
+  .timeline { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; position: relative; }
+  .timeline::before {
+    content: ""; position: absolute; top: 19px; inset-inline: 6%; height: 2px; background: var(--border); z-index: 0;
+  }
+  .timeline .card { position: relative; z-index: 1; }
+  .village-panel {
+    background: var(--surface); border: 1px dashed var(--accent); border-radius: var(--radius);
+    padding: clamp(20px, 4vw, 36px); display: grid; gap: 22px;
+  }
+  .lang-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .lang-row span {
+    font-size: .83rem; padding: 6px 12px; border-radius: 999px;
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
+  }
+  .style-row { display: flex; flex-wrap: wrap; gap: 10px; }
+  .style-chip {
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--ink);
+    border-radius: 12px; padding: 10px 16px; cursor: pointer; font: inherit; font-size: .9rem;
+  }
+  .style-chip:hover { border-color: var(--accent); color: var(--accent); }
+  footer {
+    border-top: 1px solid var(--border); background: var(--surface-2);
+    padding: clamp(40px, 6vw, 70px) clamp(16px, 6vw, 88px) 34px;
+  }
+  .eaco-wrap { max-width: 1240px; margin: 0 auto; }
+  .eaco-box {
+    background: var(--surface); border: 1px solid var(--accent);
+    border-radius: var(--radius); padding: clamp(20px, 4vw, 36px);
+    display: grid; grid-template-columns: 1.1fr .9fr; gap: 28px;
+  }
+  .eaco-box h2 { font-size: 1.55rem; }
+  .eaco-box p { margin: 8px 0; color: var(--muted); font-size: .94rem; }
+  .ca-box {
+    background: var(--surface-2); border: 1px dashed var(--accent);
+    border-radius: 14px; padding: 18px; word-break: break-all;
+  }
+  .ca-box code {
+    display: block; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: .86rem; color: var(--accent); margin: 8px 0 12px;
+  }
+  .ca-warn { color: var(--accent); font-weight: 700; font-size: .88rem; }
+  .copy-btn {
+    font: inherit; font-size: .82rem; padding: 7px 14px; border-radius: 9px; cursor: pointer;
+    background: var(--accent); color: #fff; border: 1px solid var(--accent);
+  }
+  .eaco-links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+  .eaco-links a { color: var(--accent); font-size: .9rem; }
+  .disclaimer {
+    max-width: 1240px; margin: 22px auto 0; color: var(--muted);
+    font-size: .8rem; line-height: 1.7; border-top: 1px solid var(--border); padding-top: 16px;
+  }
+  .foot-note { text-align: center; color: var(--muted); font-size: .78rem; margin-top: 14px; }
+  .band-label {
+    display: inline-block; color: var(--accent); font-size: .78rem;
+    font-weight: 800; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 8px;
+  }
+  .future-quote {
+    margin-top: 24px; padding: 20px 26px;
+    border-inline-start: 4px solid var(--accent);
+    background: var(--surface-2); border-radius: 0 14px 14px 0;
+    font-size: 1.06rem; font-weight: 700; color: var(--ink);
+  }
+  html[dir="rtl"] .future-quote { border-radius: 14px 0 0 14px; }
+  .manifesto {
+    position: relative; overflow: hidden; text-align: center;
+    background: linear-gradient(135deg,
+      color-mix(in srgb, var(--accent) 88%, #000),
+      color-mix(in srgb, var(--accent) 58%, #000));
+    color: #fff; border-radius: var(--radius);
+    padding: clamp(30px, 5vw, 56px); box-shadow: var(--shadow);
+  }
+  .manifesto::after {
+    content: "E"; position: absolute; inset-inline-end: -12px; bottom: -74px;
+    font-size: 300px; line-height: 1; font-weight: 900; opacity: .09; pointer-events: none;
+  }
+  .manifesto h2 { color: #fff; }
+  .manifesto h2::before { background: #fff; }
+  .manifesto p { margin: 10px auto; max-width: 58em; opacity: .96; font-size: .98rem; position: relative; z-index: 1; }
+  .manifesto .mf-four { font-weight: 800; font-size: 1.02rem; margin-top: 20px; }
+  .manifesto .mf-principle { font-weight: 700; margin-top: 14px; }
+  .lib-note { color: var(--muted); font-size: .88rem; margin: 0 0 20px; line-height: 1.7; }
+  .lib-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+  .lib-search {
+    flex: 1 1 240px; min-width: 200px; font: inherit; font-size: .9rem;
+    color: var(--ink); background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 10px 14px;
+  }
+  .lib-filter {
+    font: inherit; font-size: .83rem; color: var(--muted); background: var(--surface);
+    border: 1px solid var(--border); border-radius: 999px; padding: 7px 13px; cursor: pointer;
+  }
+  .lib-filter:hover { border-color: var(--accent); color: var(--accent); }
+  .lib-filter[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .lib-count { font-size: .84rem; color: var(--muted); margin: 4px 0 14px; }
+  .lib-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(228px, 1fr)); gap: 12px; }
+  .book {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 15px 16px; display: flex; flex-direction: column; gap: 5px; min-height: 146px;
+  }
+  .book-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .book-no {
+    font-size: .72rem; font-weight: 800; color: var(--accent);
+    background: var(--surface-2); border-radius: 7px; padding: 2px 7px;
+  }
+  .book-cat { font-size: .71rem; color: var(--muted); }
+  .book-title { font-size: 1rem; font-weight: 800; line-height: 1.35; margin: 2px 0 0; }
+  .book-alt { font-size: .74rem; color: var(--muted); font-style: italic; line-height: 1.35; }
+  .book-meta { font-size: .77rem; color: var(--accent-2); }
+  .book-desc { font-size: .8rem; color: var(--muted); line-height: 1.55; margin: auto 0 0; }
+  .lib-empty { padding: 44px 20px; text-align: center; color: var(--muted); }
+  .reading-path { margin-top: 36px; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+  .reading-path article { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+  .reading-path h3 { margin: 0 0 8px; font-size: 1rem; color: var(--accent); }
+  .reading-path p { margin: 0; font-size: .87rem; color: var(--muted); line-height: 1.65; }
+  .lib-principle {
+    margin-top: 18px; padding: 16px 20px; border-inline-start: 4px solid var(--accent);
+    background: var(--surface-2); border-radius: 0 12px 12px 0; font-weight: 700;
+  }
+  html[dir="rtl"] .lib-principle { border-radius: 12px 0 0 12px; }
+  html[dir="rtl"] .orb-tag.t1 { inset-inline-end: auto; inset-inline-start: -6%; }
+  @media (max-width: 860px) {
+    .hero { grid-template-columns: 1fr; min-height: auto; }
+    .hero-art { min-height: 260px; }
+    .eaco-box { grid-template-columns: 1fr; }
+    .timeline::before { display: none; }
+    .nav { order: 3; width: 100%; margin-inline-start: 0; }
+    .controls { margin-inline-start: auto; }
+  }
+</style>
+</head>
+<body data-style="ink">
+
+<header class="topbar">
+  <div class="brand"><span class="brand-mark">中</span><span data-i18n="brand">亚洲中医 · 数字地球村</span></div>
+  <nav class="nav">
+    <a href="#momentum" data-i18n="nav_momentum">时代之势</a>
+    <a href="#cognition" data-i18n="nav_cognition">认知升维</a>
+    <a href="#vision" data-i18n="nav_vision">愿景建设</a>
+    <a href="#knowledge" data-i18n="nav_knowledge">知识体系</a>
+    <a href="#ai" data-i18n="nav_ai">AI 培训</a>
+    <a href="#library" data-i18n="nav_library">典籍书架</a>
+    <a href="#niches" data-i18n="nav_niches">多元深耕</a>
+    <a href="#longterm" data-i18n="nav_longterm">成事之道</a>
+    <a href="#future" data-i18n="nav_future">未来赛道</a>
+    <a href="#paths" data-i18n="nav_paths">人群布局</a>
+    <a href="#roadmap" data-i18n="nav_roadmap">完善路线</a>
+    <a href="#village" data-i18n="nav_village">地球村</a>
+  </nav>
+  <div class="controls">
+    <select id="langSel" aria-label="Language">
+      <option value="zh">中文</option>
+      <option value="en">English</option>
+      <option value="hi">हिन्दी</option>
+      <option value="ar">العربية</option>
+      <option value="pt">Português</option>
+      <option value="es">Español</option>
+      <option value="fr">Français</option>
+      <option value="ru">Русский</option>
+      <option value="ja">日本語</option>
+      <option value="de">Deutsch</option>
+    </select>
+    <div class="style-switch" aria-label="Design style">
+      <button type="button" data-style-btn="ink" aria-pressed="true" data-i18n="style_ink">水墨东方</button>
+      <button type="button" data-style-btn="village" aria-pressed="false" data-i18n="style_village">青草村落</button>
+      <button type="button" data-style-btn="cosmos" aria-pressed="false" data-i18n="style_cosmos">深空数智</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero" id="top">
+    <div>
+      <span class="pill" data-i18n="hero_kicker">亚洲中医 · 数字地球村计划</span>
+      <h1 data-i18n="hero_title">让中医智慧，成为地球村的<em>共同语言</em></h1>
+      <p class="lead" data-i18n="hero_desc">以典籍为根、以 AI 为翼，用十种语言与三套界面，把可信赖的中医知识带给世界。</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#vision" data-i18n="hero_cta1">了解建设路径</a>
+        <a class="btn btn-ghost" href="#ai" data-i18n="hero_cta2">进入 AI 培训</a>
+      </div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <div class="orb">
+        <div class="orb-core"><span>中</span></div>
+        <span class="orb-tag t1">10 LANGUAGES</span>
+        <span class="orb-tag t2">3 DESIGNS</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="momentum">
+    <div class="sec-head">
+      <span class="band-label">01 / TREND</span>
+      <h2 data-i18n="m_title">时代之势：东方智慧，正在回归</h2>
+      <p data-i18n="m_desc">不是玄学，是大势所趋。民族自信不断抬升，东方文化重新站上舞台，中医正是其中最贴近日常的板块。</p>
+    </div>
+    <div class="grid grid-2">
+      <article class="card"><span class="card-num">01</span><h3 data-i18n="m1">千年传承 · 养生智慧被更多人重新看见</h3></article>
+      <article class="card"><span class="card-num">02</span><h3 data-i18n="m2">顺应规律 · 调养与养生回到大众视野</h3></article>
+      <article class="card"><span class="card-num">03</span><h3 data-i18n="m3">文化自信 · 东方智慧走向世界舞台</h3></article>
+      <article class="card"><span class="card-num">04</span><h3 data-i18n="m4">贴近日常 · 最接地气的生命智慧</h3></article>
+    </div>
+  </section>
+
+  <section id="cognition">
+    <div class="sec-head">
+      <span class="band-label">02 / MINDSET</span>
+      <h2 data-i18n="c_title">认知升维：从一门手艺，到一种生命理念</h2>
+      <p data-i18n="c_desc">未来的中医产业，不止于开馆、抓药、理疗，更是一套完整的生命理念与生活方式。</p>
+    </div>
+    <div class="grid grid-2">
+      <article class="card"><span class="card-num">01</span><h3 data-i18n="c1">不止于术 · 更是生命理念与生活方式</h3></article>
+      <article class="card"><span class="card-num">02</span><h3 data-i18n="c2">传递认知 · 文化的核心不是产品，是理解</h3></article>
+      <article class="card"><span class="card-num">03</span><h3 data-i18n="c3">长期陪伴 · 让善待自己成为日复一日的习惯</h3></article>
+      <article class="card"><span class="card-num">04</span><h3 data-i18n="c4">信任为根 · 认同之后，一切水到渠成</h3></article>
+    </div>
+  </section>
+
+  <section id="vision">
+    <div class="sec-head">
+      <h2 data-i18n="v_title">如何建设：三步走</h2>
+      <p data-i18n="v_desc">从内容可信到全球可用，分步推进，不跳步、不空谈。</p>
+    </div>
+    <div class="grid grid-3">
+      <article class="card"><span class="card-num">01</span><h3 data-i18n="v1_t">夯实根基</h3><p data-i18n="v1_d">典籍数字化、术语标准化、来源可溯源。</p></article>
+      <article class="card"><span class="card-num">02</span><h3 data-i18n="v2_t">完善内容</h3><p data-i18n="v2_d">症状—证候—方药结构化，AI 辅助校验与人工审核并行。</p></article>
+      <article class="card"><span class="card-num">03</span><h3 data-i18n="v3_t">走向全球</h3><p data-i18n="v3_d">十语版本、三套风格、在地合规与本地专家共审。</p></article>
+    </div>
+  </section>
+
+  <section id="knowledge">
+    <div class="sec-head">
+      <h2 data-i18n="k_title">中医知识体系</h2>
+      <p data-i18n="k_desc">六大知识模块，构成可学习、可检索、可解释的内容底座。</p>
+    </div>
+    <div class="grid grid-3">
+      <article class="card"><span class="card-num">01</span><h3 data-i18n="k1">阴阳五行 · 理解变化的结构</h3></article>
+      <article class="card"><span class="card-num">02</span><h3 data-i18n="k2">经络脏腑 · 建立整体观</h3></article>
+      <article class="card"><span class="card-num">03</span><h3 data-i18n="k3">四诊合参 · 望闻问切的信息整合</h3></article>
+      <article class="card"><span class="card-num">04</span><h3 data-i18n="k4">辨证论治 · 从证候到治法</h3></article>
+      <article class="card"><span class="card-num">05</span><h3 data-i18n="k5">中药方剂 · 药性、配伍与禁忌</h3></article>
+      <article class="card"><span class="card-num">06</span><h3 data-i18n="k6">节气养生 · 顺时而养的知识日历</h3></article>
+    </div>
+  </section>
+
+  <section id="ai">
+    <div class="sec-head">
+      <h2 data-i18n="a_title">中医 AI 培训：把内容做得更可靠</h2>
+      <p data-i18n="a_desc">培训不只是教提示词，而是建立一套可验证的内容生产闭环。</p>
+    </div>
+    <div class="grid grid-2">
+      <article class="card"><span class="card-num">L1</span><h3 data-i18n="a1">数据层 · 权威典籍与专家语料，标注来源与版本</h3></article>
+      <article class="card"><span class="card-num">L2</span><h3 data-i18n="a2">知识层 · 术语表、证候图谱与结构化问答库</h3></article>
+      <article class="card"><span class="card-num">L3</span><h3 data-i18n="a3">训练层 · 任务微调、情境演练与人类反馈对齐</h3></article>
+      <article class="card"><span class="card-num">L4</span><h3 data-i18n="a4">评测与合规层 · 事实核查、风险分级、医疗免责声明</h3></article>
+    </div>
+  </section>
+
+  <section id="niches">
+    <div class="sec-head">
+      <span class="band-label">03 / FOCUS</span>
+      <h2 data-i18n="n_title">多元深耕：每一条细分路，都有它的天地</h2>
+      <p data-i18n="n_desc">不必挤在同一处内卷。聚焦一个方向做深做透，就能照亮一群人——别人一想到某类养护，第一时间想到你。</p>
+    </div>
+    <div class="grid grid-2">
+      <article class="card"><span class="card-num">01</span><h3 data-i18n="n1">功法养生 · 太极、八段锦、洗髓功</h3></article>
+      <article class="card"><span class="card-num">02</span><h3 data-i18n="n2">药食同源 · 因人制宜的养护方案</h3></article>
+      <article class="card"><span class="card-num">03</span><h3 data-i18n="n3">经络与情志 · 身心同调的传统智慧</h3></article>
+      <article class="card"><span class="card-num">04</span><h3 data-i18n="n4">传统食疗 · 顺时而养的日常方案</h3></article>
+    </div>
+  </section>
+
+  <section id="longterm">
+    <div class="sec-head">
+      <span class="band-label">04 / LONG GAME</span>
+      <h2 data-i18n="g_title">成事之道：长期主义，留给准备好了的人</h2>
+      <p data-i18n="g_desc">再好的趋势，也只眷顾准备充分的人。扎根人的底层需求，才能穿越周期。</p>
+    </div>
+    <div class="grid grid-2">
+      <article class="card"><span class="card-num">01</span><h3 data-i18n="g1">找准定位 · 让对的流量留得住</h3></article>
+      <article class="card"><span class="card-num">02</span><h3 data-i18n="g2">打通渠道 · 让好手艺被看见</h3></article>
+      <article class="card"><span class="card-num">03</span><h3 data-i18n="g3">稳住供应链 · 让信任不崩塌</h3></article>
+      <article class="card"><span class="card-num">04</span><h3 data-i18n="g4">经验传承 · 陪伴后来者少走弯路</h3></article>
+    </div>
+  </section>
+
+  <section id="future">
+    <div class="sec-head">
+      <span class="band-label">05 / FUTURE</span>
+      <h2 data-i18n="f_title">中医 × 未来赛道：让每一份努力站在时代趋势之上</h2>
+      <p data-i18n="f_desc">2027—2036，是新质生产力全面爆发的黄金周期。对中医而言，真正的机会不是等风口，而是把千年智慧嫁接到新产业上。</p>
+    </div>
+    <div class="grid grid-3">
+      <article class="card"><span class="card-num">01</span><h3 data-i18n="f1">AI × 中医 · 古籍数字化与智能辅助，行业经验 + AI 工具形成复合能力</h3></article>
+      <article class="card"><span class="card-num">02</span><h3 data-i18n="f2">生命健康 × 中医 · 老龄化下的治未病、康复、抗衰与智慧养老</h3></article>
+      <article class="card"><span class="card-num">03</span><h3 data-i18n="f3">数字虚实 × 中医 · 数字人讲中医、虚拟场景助力文化出海</h3></article>
+      <article class="card"><span class="card-num">04</span><h3 data-i18n="f4">脑机接口 × 中医 · 关注神经康复与配套服务，长线布局不急于求成</h3></article>
+      <article class="card"><span class="card-num">05</span><h3 data-i18n="f5">海洋经济 × 中医 · 海洋药材资源与滨海康养文旅</h3></article>
+      <article class="card"><span class="card-num">06</span><h3 data-i18n="f6">具身智能 × 中医 · 服务机器人走进康养场景，拓展陪伴与照料方式</h3></article>
+      <article class="card"><span class="card-num">07</span><h3 data-i18n="f7">新能源与新材料 × 中医 · 绿色低碳底座，支撑康养空间与数字基础设施</h3></article>
+      <article class="card"><span class="card-num">08</span><h3 data-i18n="f8">低空经济 × 中医 · 低空文旅与应急救援，延伸康养服务半径</h3></article>
+      <article class="card"><span class="card-num">09</span><h3 data-i18n="f9">半导体与集成电路 × 中医 · 高端制造底座，支撑诊疗设备与康养硬件自主可控</h3></article>
+    </div>
+    <div class="future-quote" data-i18n="f_quote">赛道选对，不是一夜暴富，而是让每一份努力，都站在时代趋势之上。</div>
+  </section>
+
+  <section id="paths">
+    <div class="sec-head">
+      <span class="band-label">06 / PATHS</span>
+      <h2 data-i18n="p_title">不同年龄，不同的布局方式</h2>
+      <p data-i18n="p_desc">学生沉淀专业，青年拥抱工具，中年嫁接经验——赛道没有标准答案，只有适合自己的路径。</p>
+    </div>
+    <div class="grid grid-2">
+      <article class="card"><span class="card-num">01</span><h3 data-i18n="p1">在校学生 · 专业与经典同修，瞄准十年后的产业需求，提前积累项目作品</h3></article>
+      <article class="card"><span class="card-num">02</span><h3 data-i18n="p2">有为青年 · 拥抱 AI 与数字内容，打造作品集，低成本完成跨界试错</h3></article>
+      <article class="card"><span class="card-num">03</span><h3 data-i18n="p3">中年转型 · 切忌盲目裸辞，用几十年行业认知嫁接中医新赛道，发挥阅历优势</h3></article>
+      <article class="card"><span class="card-num">04</span><h3 data-i18n="p4">共通原则 · 机遇留给提前布局、默默沉淀的人；长期学习，时间会回馈坚持的人</h3></article>
+    </div>
+  </section>
+
+  <section id="library">
+    <div class="sec-head">
+      <span class="band-label">07 / LIBRARY</span>
+      <h2 data-i18n="lib_title">典籍书架 · 华夏中医经典 100 书</h2>
+      <p data-i18n="lib_desc">按学术地位、临床实用价值与传承影响整理的阅读路径，不是排行榜。</p>
+    </div>
+    <p class="lib-note" data-i18n="lib_note">编选口径：以中华中医药学会《中医必读百部名著》（华夏出版社 2007）选目为骨架，参考岳美中为全国中医研究生班拟定的必读书目，补入公认奠基经典与现代规范教材。</p>
+    <div class="lib-toolbar">
+      <input class="lib-search" id="bookSearch" type="search" placeholder="搜索书名、作者或关键词…" aria-label="Search books">
+      <div id="libFilters" class="lib-toolbar" style="margin:0"></div>
+    </div>
+    <p class="lib-count" id="libCount"></p>
+    <div class="lib-grid" id="libGrid"></div>
+    <p class="lib-empty" id="libEmpty" hidden data-i18n="lib_none">没有匹配的典籍，试试其他关键词或分类。</p>
+    <div class="reading-path">
+      <article><h3 data-i18n="lib_path1_t">入门层 · 1—2 周</h3><p data-i18n="lib_path1">《内经知要》→《中医基础理论》→《濒湖脉学》→《汤头歌诀》→《本草备要》</p></article>
+      <article><h3 data-i18n="lib_path2_t">经典层 · 1—3 个月</h3><p data-i18n="lib_path2">《素问》《灵枢》→《伤寒论》→《金匮要略》→《温病条辨》</p></article>
+      <article><h3 data-i18n="lib_path3_t">临床层 · 长期</h3><p data-i18n="lib_path3">按自身方向从内科 / 妇科 / 儿科 / 针灸 / 外科各挑 2—3 本深读</p></article>
+      <article><h3 data-i18n="lib_path4_t">升华层 · 贯穿</h3><p data-i18n="lib_path4">《临证指南医案》《洄溪医案》《冷庐医话》对照经典反复读</p></article>
+    </div>
+    <div class="lib-principle" data-i18n="lib_principle">经典要"背"，专科要"用"，医案要"想"——不要贪多，一年精读十本，胜过泛览百本。</div>
+  </section>
+
+  <section id="roadmap">
+    <div class="sec-head">
+      <h2 data-i18n="r_title">内容完善路线图</h2>
+      <p data-i18n="r_desc">每一期都以可交付的内容资产为里程碑。</p>
+    </div>
+    <div class="timeline">
+      <article class="card"><span class="card-num">P1</span><h3 data-i18n="r1">一期 · 术语表与经典条文库上线</h3></article>
+      <article class="card"><span class="card-num">P2</span><h3 data-i18n="r2">二期 · AI 培训课件与评测题库上线</h3></article>
+      <article class="card"><span class="card-num">P3</span><h3 data-i18n="r3">三期 · 十语版本与多风格界面全球发布</h3></article>
+    </div>
+  </section>
+
+  <section id="village">
+    <div class="sec-head">
+      <h2 data-i18n="vill_title">数字地球村</h2>
+      <p data-i18n="vill_desc">一个界面，十种语言，三套美学风格，让不同文化的人都能自然进入。</p>
+    </div>
+    <div class="village-panel">
+      <div>
+        <div class="lang-row" data-i18n="vill_lang">中文 · English · हिन्दी · العربية · Português · Español · Français · Русский · 日本語 · Deutsch</div>
+      </div>
+      <p data-i18n="vill_style">在右上角切换：水墨东方 / 青草村落 / 深空数智。</p>
+      <div class="style-row">
+        <button class="style-chip" type="button" data-style-btn="ink" data-i18n="style_ink">水墨东方</button>
+        <button class="style-chip" type="button" data-style-btn="village" data-i18n="style_village">青草村落</button>
+        <button class="style-chip" type="button" data-style-btn="cosmos" data-i18n="style_cosmos">深空数智</button>
+      </div>
+    </div>
+  </section>
+  <section id="manifesto">
+    <div class="manifesto">
+      <h2 data-i18n="mf_title">高维正能量 · 与 EACO 同行</h2>
+      <p data-i18n="mf_desc">提升认知、增益组织、推动文明、促进可持续、融合多元模型——让东方智慧与全球协作同频共振。</p>
+      <p class="mf-four" data-i18n="mf_four">EACO = Positive Energy × Positive Mindset × Global Collaboration × Continuous Optimization ／ EACO = 正能量 × 积极态度 × 全球协作 × 持续优化</p>
+      <p data-i18n="mf_goals">核心目标：① 提升个体认知 ② 提升组织效率 ③ 推动社会文明进步 ④ 促进地球可持续发展 ⑤ 融合 100 个认知模型</p>
+      <p class="mf-principle" data-i18n="mf_principle">最高原则：一切文明为人类文明服务，包括 EACO。</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="eaco-wrap">
+    <div class="eaco-box">
+      <div>
+        <h2 data-i18n="eaco_title">EACO · 地球最好币</h2>
+        <p data-i18n="eaco_pos">Solana 链上「地球最好的 AI + RWA + Web3 代币」</p>
+        <p data-i18n="eaco_supply">总供应量 13.5 亿枚 · LP 10% 永久锁定</p>
+        <p data-i18n="eaco_four">EACO = Positive Energy × Positive Mindset × Global Collaboration × Continuous Optimization ／ EACO = 正能量 × 积极态度 × 全球协作 × 持续优化</p>
+        <p data-i18n="eaco_goals">核心目标：① 提升个体认知 ② 提升组织效率 ③ 推动社会文明进步 ④ 促进地球可持续发展 ⑤ 融合 100 个认知模型</p>
+        <p data-i18n="eaco_principle">最高原则：一切文明为人类文明服务，包括 EACO。</p>
+        <div class="eaco-links">
+          <a href="https://ucoingroup.github.io/earths-best-coin/" target="_blank" rel="noopener">🌐 https://ucoingroup.github.io/earths-best-coin/</a>
+        </div>
+      </div>
+      <div>
+        <div class="ca-box">
+          <strong>Solana Mint (CA)</strong>
+          <code id="caText">DqfoyZH96RnvZusSp3Cdncjpyp3C74ZmJzGhjmHnDHRH</code>
+          <div class="ca-warn" data-i18n="ca_warn">认准合约地址，谨防假币</div>
+          <button class="copy-btn" id="copyCA" type="button">复制 CA</button>
+        </div>
+      </div>
+    </div>
+    <p class="disclaimer" data-i18n="disclaimer">本站内容仅供中医文化科普与学习，不构成医疗诊断、治疗建议或投资建议；请遵医嘱，加密资产波动剧烈，请自行核实合约地址与当地合规要求。</p>
+    <div class="foot-note" data-i18n="footer_note">© 2026 亚洲中医 · 数字地球村</div>
+  </div>
+</footer>
+
+<script>
+const CANON_FOUR = 'EACO = Positive Energy × Positive Mindset × Global Collaboration × Continuous Optimization ／ EACO = 正能量 × 积极态度 × 全球协作 × 持续优化';
+const CANON_GOALS = '核心目标：① 提升个体认知 ② 提升组织效率 ③ 推动社会文明进步 ④ 促进地球可持续发展 ⑤ 融合 100 个认知模型';
+const CANON_PRINCIPLE = '最高原则：一切文明为人类文明服务，包括 EACO。';
+const CANON_POS = 'Solana 链上「地球最好的 AI + RWA + Web3 代币」';
+const LANG_LIST = '中文 · English · हिन्दी · العربية · Português · Español · Français · Русский · 日本語 · Deutsch';
+
+const I18N_POS = {
+  zh: {
+    nav_momentum:'时代之势', nav_cognition:'认知升维', nav_niches:'多元深耕', nav_longterm:'成事之道',
+    m_title:'时代之势：东方智慧，正在回归',
+    m_desc:'不是玄学，是大势所趋。民族自信不断抬升，东方文化重新站上舞台，中医正是其中最贴近日常的板块。',
+    m1:'千年传承 · 养生智慧被更多人重新看见', m2:'顺应规律 · 调养与养生回到大众视野',
+    m3:'文化自信 · 东方智慧走向世界舞台', m4:'贴近日常 · 最接地气的生命智慧',
+    c_title:'认知升维：从一门手艺，到一种生命理念',
+    c_desc:'未来的中医产业，不止于开馆、抓药、理疗，更是一套完整的生命理念与生活方式。',
+    c1:'不止于术 · 更是生命理念与生活方式', c2:'传递认知 · 文化的核心不是产品，是理解',
+    c3:'长期陪伴 · 让善待自己成为日复一日的习惯', c4:'信任为根 · 认同之后，一切水到渠成',
+    n_title:'多元深耕：每一条细分路，都有它的天地',
+    n_desc:'不必挤在同一处内卷。聚焦一个方向做深做透，就能照亮一群人——别人一想到某类养护，第一时间想到你。',
+    n1:'功法养生 · 太极、八段锦、洗髓功', n2:'药食同源 · 因人制宜的养护方案',
+    n3:'经络与情志 · 身心同调的传统智慧', n4:'传统食疗 · 顺时而养的日常方案',
+    g_title:'成事之道：长期主义，留给准备好了的人',
+    g_desc:'再好的趋势，也只眷顾准备充分的人。扎根人的底层需求，才能穿越周期。',
+    g1:'找准定位 · 让对的流量留得住', g2:'打通渠道 · 让好手艺被看见',
+    g3:'稳住供应链 · 让信任不崩塌', g4:'经验传承 · 陪伴后来者少走弯路',
+    mf_title:'高维正能量 · 与 EACO 同行',
+    mf_desc:'提升认知、增益组织、推动文明、促进可持续、融合多元模型——让东方智慧与全球协作同频共振。',
+    mf_four:CANON_FOUR, mf_goals:CANON_GOALS, mf_principle:CANON_PRINCIPLE
+  },
+  en: {
+    nav_momentum:'The Momentum', nav_cognition:'Elevated Cognition', nav_niches:'Many Paths', nav_longterm:'The Long Game',
+    m_title:'The momentum: Eastern wisdom is returning',
+    m_desc:'Not mysticism — it is the tide of our time. Cultural confidence keeps rising, Eastern culture is back on the world stage, and TCM is the part closest to everyday life.',
+    m1:'Millennia of heritage · wellness wisdom seen anew', m2:'Following nature · adjustment and nourishment return to public view',
+    m3:'Cultural confidence · Eastern wisdom steps onto the global stage', m4:'Everyday relevance · the most grounded life wisdom',
+    c_title:'Elevated cognition: from a craft to a life philosophy',
+    c_desc:'The TCM industry of tomorrow is more than clinics and herbs — it is a complete philosophy of life and a way of living.',
+    c1:'Beyond technique · a life philosophy and lifestyle', c2:'Transmitting understanding · culture is not about products, but insight',
+    c3:'Lasting companionship · making care for oneself a daily habit', c4:'Trust as root · once recognized, everything follows',
+    n_title:'Many paths, deep focus: every niche has its own world',
+    n_desc:'No need to crowd into one lane. Go deep in one direction and you will light up a community — when people think of a certain kind of care, they think of you first.',
+    n1:'Mind-body practice · Tai Chi, Ba Duan Jin, Xi Sui Gong', n2:'Food-medicine homology · care plans tailored to each person',
+    n3:'Meridians and emotions · the traditional wisdom of body and mind', n4:'Dietary therapy · seasonal nourishment for daily life',
+    g_title:'The long game: for those who are ready',
+    g_desc:'Even the best trend favors only the well-prepared. Rooted in fundamental human needs, it endures beyond cycles.',
+    g1:'Find your position · so the right people stay', g2:'Open channels · so good work gets seen',
+    g3:'Steady supply · so trust never collapses', g4:'Pass on experience · accompany newcomers around avoidable pitfalls',
+    mf_title:'Higher-dimensional positive energy · walking with EACO',
+    mf_desc:'Elevate cognition, strengthen organizations, advance civilization, promote sustainability, integrate diverse models — letting Eastern wisdom resonate with global collaboration.',
+    mf_four:CANON_FOUR, mf_goals:CANON_GOALS, mf_principle:CANON_PRINCIPLE
+  },
+  hi: {
+    nav_momentum:'युग की गति', nav_cognition:'संज्ञान का उत्थान', nav_niches:'अनेक पथ', nav_longterm:'दीर्घकालिकता',
+    m_title:'युग की गति: पूर्वी ज्ञान लौट रहा है',
+    m_desc:'यह जादू नहीं, समय की धारा है। सांस्कृतिक आत्मविश्वास बढ़ रहा है, पूर्वी संस्कृति फिर विश्व मंच पर है, और TCM सबसे रोज़मर्रा का हिस्सा है।',
+    m1:'सहस्राब्दी विरासत · स्वास्थ्य ज्ञान फिर से देखा जा रहा', m2:'प्रकृति का अनुसरण · संवर्धन और पोषण फिर लोकप्रिय',
+    m3:'सांस्कृतिक आत्मविश्वास · पूर्वी ज्ञान विश्व मंच पर', m4:'रोज़मर्रा की उपयोगिता · सबसे व्यावहारिक जीवन ज्ञान',
+    c_title:'संज्ञान का उत्थान: कला से जीवन दर्शन तक',
+    c_desc:'कल का TCM उद्योग सिर्फ़ चिकित्सालय और जड़ी-बूटी नहीं — यह जीवन का पूरा दर्शन और जीने का तरीका है।',
+    c1:'कौशल से परे · जीवन दर्शन और जीवनशैली', c2:'समझ देना · संस्कृति उत्पाद नहीं, अंतर्दृष्टि है',
+    c3:'स्थायी साथ · स्वयं की देखभाल को रोज़ की आदत बनाना', c4:'विश्वास की जड़ · पहचान के बाद सब अपने आप होता है',
+    n_title:'अनेक पथ, गहरा ध्यान: हर विशेषता की अपनी दुनिया',
+    n_desc:'एक ही रास्ते भीड़ करने की ज़रूरत नहीं। एक दिशा में गहराई तक जाएँ — जब लोग किसी देखभाल के बारे में सोचें, पहले आपका नाम आए।',
+    n1:'काय-साधना · ताई ची, बा दुआन जिन, शीसुई गोंग', n2:'अन्न और औषधि · हर व्यक्ति के अनुकूल योजना',
+    n3:'मेरिडियन और भावना · शरीर-मन का पारंपरिक ज्ञान', n4:'पारंपरिक आहार · ऋतु के अनुसार रोज़मर्रा पोषण',
+    g_title:'दीर्घकालिकता: तैयार लोगों के लिए',
+    g_desc:'अच्छी से अच्छी प्रवृत्ति भी तैयार लोगों को ही मिलती है। मानव की मूल आवश्यकताओं में जड़ें होने से यह समय से परे टिकती है।',
+    g1:'सही स्थिति · ताकि सही लोग रुकें', g2:'चैनल खोलें · ताकि अच्छा काम दिखे',
+    g3:'स्थिर आपूर्ति · ताकि विश्वास न टूटे', g4:'अनुभव का हस्तांतरण · नए लोगों को गलतियाँ बचाना',
+    mf_title:'उच्च-स्तरीय सकारात्मक ऊर्जा · EACO के साथ',
+    mf_desc:'संज्ञान ऊँचा करें, संगठन मज़बूत करें, सभ्यता आगे बढ़ाएँ, स्थिरता बढ़ावें, विविध मॉडल एक करें — पूर्वी ज्ञान को वैश्विक सहयोग के साथ जोड़ें।',
+    mf_four:CANON_FOUR, mf_goals:CANON_GOALS, mf_principle:CANON_PRINCIPLE
+  },
+  ar: {
+    nav_momentum:'زخم العصر', nav_cognition:'ارتقاء الإدراك', nav_niches:'مسارات متعددة', nav_longterm:'المدى الطويل',
+    m_title:'زخم العصر: الحكمة الشرقية تعود',
+    m_desc:'ليس خرافة، بل تيار العصر. الثقة الثقافية تتصاعد، والثقافة الشرقية تعود إلى المسرح العالمي، والطب الصيني هو الأقرب إلى الحياة اليومية.',
+    m1:'إرث ألفي عام · حكمة العافية تُرى من جديد', m2:'اتباع الطبيعة · التغذية والتنظيم يعودان للواجهة',
+    m3:'ثقة ثقافية · الحكمة الشرقية على المسرح العالمي', m4:'قرب من الحياة · أكثر حكمة متجذّرة في اليومي',
+    c_title:'ارتقاء الإدراك: من حرفة إلى فلسفة حياة',
+    c_desc:'صناعة الطب الصيني غدًا ليست عيادات وأعشابًا فقط — بل فلسفة حياة كاملة وطريقة للعيش.',
+    c1:'ما وراء التقنية · فلسفة حياة وأسلوب عيش', c2:'نقل الفهم · الثقافة ليست منتجات، بل بصيرة',
+    c3:'مرافقة دائمة · جعل العناية بالنفس عادة يومية', c4:'الثقة جذر · بعد الاعتراف، كل شيء يأتي بسهولة',
+    n_title:'مسارات متعددة، تركيز عميق: لكل تخصص عالمه',
+    n_desc:'لا داعي للازدحام في مسار واحد. تعمّق في اتجاه واحد وستنير مجتمعًا — وحين يفكر الناس في نوع من العناية، يتبادر اسمك أولًا.',
+    n1:'تمارين الجسد · تاي تشي، با دوآن جين، شي سوي قونغ', n2:'الغذاء كدواء · خطوات عناية مصممة لكل فرد',
+    n3:'الخطوط الطولية والمشاعر · حكمة الجسد والروح', n4:'التغذية العلاجية · تغذية يومية بحسب الفصول',
+    g_title:'المدى الطويل: لمن أعدّوا أنفسهم',
+    g_desc:'أفضل تيار لا يصل إلا لمن أعدّوا أنفسهم. المتجذّر في الحاجات الإنسانية الأساسية يصمد عبر الدورات.',
+    g1:'حدد موقعك · ليبقى الأشخاص المناسبون', g2:'افتح القنوات · ليُرى العمل الجيد',
+    g3:'ثبّت الإمداد · كي لا تنهار الثقة', g4:'نقل الخبرة · مرافقة القادمين لتجنّب الأخطاء',
+    mf_title:'طاقة إيجابية عليا · مع EACO',
+    mf_desc:'ارتقاء الإدراك، تقوية المؤسسات، دفع الحضارة، تعزيز الاستدامة، دمج النماذج المتنوعة — ليترنم الحكمة الشرقية مع التعاون العالمي.',
+    mf_four:CANON_FOUR, mf_goals:CANON_GOALS, mf_principle:CANON_PRINCIPLE
+  },
+  pt: {
+    nav_momentum:'O Momento', nav_cognition:'Cognição Elevada', nav_niches:'Muitos Caminhos', nav_longterm:'O Longo Prazo',
+    m_title:'O momento: a sabedoria oriental está voltando',
+    m_desc:'Não é misticismo — é a maré do nosso tempo. A confiança cultural cresce, a cultura oriental volta ao palco mundial, e a MTC é a parte mais próxima do cotidiano.',
+    m1:'Milênios de herança · a sabedoria do bem-estar vista de novo', m2:'Seguir a natureza · nutrição e ajuste voltam à vista de todos',
+    m3:'Confiança cultural · sabedoria oriental no palco global', m4:'Relevância diária · a sabedoria de vida mais concreta',
+    c_title:'Cognição elevada: de um ofício a uma filosofia de vida',
+    c_desc:'A indústria da MTC de amanhã não é só consultórios e ervas — é uma filosofia de vida completa e um modo de viver.',
+    c1:'Além da técnica · filosofia de vida e estilo de vida', c2:'Transmitir compreensão · cultura não é produto, é discernimento',
+    c3:'Companhia duradoura · fazer do cuidado consigo um hábito diário', c4:'Confiança como raiz · depois do reconhecimento, tudo flui',
+    n_title:'Muitos caminhos, foco profundo: cada nicho tem seu mundo',
+    n_desc:'Não precisa apertar todos no mesmo corredor. Vá fundo numa direção e iluminará uma comunidade — quando pensarem em certo cuidado, você vem primeiro.',
+    n1:'Práticas corporais · Tai Chi, Ba Duan Jin, Xi Sui Gong', n2:'Alimento e remédio · planos feitos para cada pessoa',
+    n3:'Meridianos e emoções · sabedoria tradicional de corpo e mente', n4:'Terapia dietética · nutrição diária conforme as estações',
+    g_title:'O longo prazo: para quem está preparado',
+    g_desc:'A melhor tendência só favorece quem está pronto. Enraizada nas necessidades humanas fundamentais, atravessa os ciclos.',
+    g1:'Encontre sua posição · para que as pessoas certas fiquem', g2:'Abra canais · para que o bom trabalho seja visto',
+    g3:'Estabilidade no fornecimento · para que a confiança não caia', g4:'Transmitir experiência · acompanhar quem chega para evitar erros',
+    mf_title:'Energia positiva superior · caminhando com a EACO',
+    mf_desc:'Elevar a cognição, fortalecer organizações, avançar a civilização, promover a sustentabilidade e integrar modelos diversos — para que a sabedoria oriental ecoe a cooperação global.',
+    mf_four:CANON_FOUR, mf_goals:CANON_GOALS, mf_principle:CANON_PRINCIPLE
+  },
+  es: {
+    nav_momentum:'El Momento', nav_cognition:'Cognición Elevada', nav_niches:'Muchos Caminos', nav_longterm:'El Largo Plazo',
+    m_title:'El momento: la sabiduría oriental está volviendo',
+    m_desc:'No es misticismo — es la marea de nuestro tiempo. La confianza cultural crece, la cultura oriental vuelve al escenario mundial y la MTC es lo más cercano a la vida cotidiana.',
+    m1:'Milenios de herencia · la sabiduría del bienestar vista de nuevo', m2:'Seguir la naturaleza · nutrición y ajuste vuelven a la vista de todos',
+    m3:'Confianza cultural · sabiduría oriental en el escenario global', m4:'Relevancia diaria · la sabiduría de vida más cercana',
+    c_title:'Cognición elevada: de un oficio a una filosofía de vida',
+    c_desc:'La industria de la MTC del mañana no es solo consultas y hierbas — es una filosofía de vida completa y una forma de vivir.',
+    c1:'Más allá de la técnica · filosofía y estilo de vida', c2:'Transmitir comprensión · la cultura no es producto, es discernimiento',
+    c3:'Compañía duradera · hacer del cuidado propio un hábito diario', c4:'La confianza como raíz · después del reconocimiento, todo fluye',
+    n_title:'Muchos caminos, foco profundo: cada nicho tiene su mundo',
+    n_desc:'No hace falta apretujarse en un solo carril. Profundiza en una dirección y iluminarás a una comunidad — cuando piensen en cierto cuidado, tú vienes primero.',
+    n1:'Prácticas corporales · Tai Chi, Ba Duan Jin, Xi Sui Gong', n2:'Alimento y remedio · planes hechos para cada persona',
+    n3:'Meridianos y emociones · sabiduría tradicional de cuerpo y mente', n4:'Terapia dietética · nutrición diaria según las estaciones',
+    g_title:'El largo plazo: para quienes están preparados',
+    g_desc:'La mejor tendencia solo favorece a quienes están listos. Arraigada en las necesidades humanas fundamentales, atraviesa los ciclos.',
+    g1:'Encuentra tu lugar · para que las personas adecuadas se queden', g2:'Abre canales · para que el buen trabajo se vea',
+    g3:'Suministro estable · para que la confianza no se rompa', g4:'Transmitir experiencia · acompañar a quienes llegan para evitar errores',
+    mf_title:'Energía positiva superior · caminando con EACO',
+    mf_desc:'Elevar la cognición, fortalecer organizaciones, avanzar la civilización, promover la sostenibilidad e integrar modelos diversos — para que la sabiduría oriental resuene con la cooperación global.',
+    mf_four:CANON_FOUR, mf_goals:CANON_GOALS, mf_principle:CANON_PRINCIPLE
+  },
+  fr: {
+    nav_momentum:'L’Élan', nav_cognition:'Cognition Élevée', nav_niches:'Multiples Voies', nav_longterm:'Le Long Terme',
+    m_title:'L’élan : la sagesse orientale revient',
+    m_desc:'Ce n’est pas du mysticisme — c’est le courant de notre temps. La confiance culturelle grandit, la culture orientale remonte sur la scène mondiale, et la MTC est la plus proche du quotidien.',
+    m1:'Un millénaire d’héritage · la sagesse du bien-être redécouverte', m2:'Suivre la nature · nutrition et régulation reviennent au premier plan',
+    m3:'Confiance culturelle · la sagesse orientale sur la scène mondiale', m4:'Pertinence quotidienne · la sagesse de vie la plus concrète',
+    c_title:'Cognition élevée : d’un métier à une philosophie de vie',
+    c_desc:'L’industrie de la MTC de demain ne se limite pas aux cabinets et aux herbes — c’est une philosophie de vie complète et une façon de vivre.',
+    c1:'Au-delà de la technique · philosophie et art de vivre', c2:'Transmettre la compréhension · la culture n’est pas un produit, mais une intuition',
+    c3:'Compagnie durable · faire du soin de soi une habitude quotidienne', c4:'La confiance comme racine · une fois reconnu, tout suit',
+    n_title:'Multiples voies, focus profond : chaque niche a son monde',
+    n_desc:'Pas besoin de se presser dans une seule voie. Approfondissez une direction et vous éclairerez une communauté — quand on pense à tel soin, vous venez en premier.',
+    n1:'Pratiques corporelles · Tai Chi, Ba Duan Jin, Xi Sui Gong', n2:'Aliment et remède · des plans adaptés à chaque personne',
+    n3:'Méridiens et émotions · sagesse traditionnelle du corps et de l’esprit', n4:'Diététique thérapeutique · nutrition quotidienne selon les saisons',
+    g_title:'Le long terme : pour ceux qui sont prêts',
+    g_desc:'La meilleure tendance ne favorise que les bien préparés. Enracinée dans les besoins humains fondamentaux, elle traverse les cycles.',
+    g1:'Trouver sa place · pour que les bonnes personnes restent', g2:'Ouvrir des canaux · pour que le bon travail soit vu',
+    g3:'Approvisionnement stable · pour que la confiance ne s’effondre pas', g4:'Transmettre l’expérience · accompagner les arrivants pour éviter les erreurs',
+    mf_title:'Énergie positive supérieure · avec EACO',
+    mf_desc:'Élever la cognition, renforcer les organisations, faire avancer la civilisation, promouvoir la durabilité et intégrer des modèles divers — pour que la sagesse orientale résonne avec la coopération mondiale.',
+    mf_four:CANON_FOUR, mf_goals:CANON_GOALS, mf_principle:CANON_PRINCIPLE
+  },
+  ru: {
+    nav_momentum:'Импульс времени', nav_cognition:'Повышение сознания', nav_niches:'Много путей', nav_longterm:'Долгосрочность',
+    m_title:'Импульс времени: восточная мудрость возвращается',
+    m_desc:'Это не мистика — это течение времени. Уверенность в своей культуре растёт, восточная культура выходит на мировую сцену, и ТКМ ближе всех к повседневной жизни.',
+    m1:'Тысячелетнее наследие · мудрость о здоровье видят заново', m2:'Следование природе · питание и восстановление возвращаются в фокус',
+    m3:'Культурная уверенность · восточная мудрость на мировой сцене', m4:'Близость к жизни · самая практичная мудрость о жизни',
+    c_title:'Повышение сознания: от ремесла к философии жизни',
+    c_desc:'Индустрия ТКМ завтрашнего дня — это не только клиники и травы, а целая философия жизни и способ жить.',
+    c1:'За пределами техники · философия и стиль жизни', c2:'Передача понимания · культура не продукт, а прозрение',
+    c3:'Долгое сопровождение · сделать заботу о себе ежедневной привычкой', c4:'Доверие как корень · после признания всё идёт само собой',
+    n_title:'Много путей, глубокий фокус: у каждого направления свой мир',
+    n_desc:'Не нужно тесниться в одной колее. Углубитесь в одном направлении — и осветите сообщество: когда подумают о таком уходе, первым вспомнят вас.',
+    n1:'Практики тела · тай-цзи, ба дуань цзинь, си суй гун', n2:'Пища и лекарство · планы ухода для каждого человека',
+    n3:'Меридианы и эмоции · традиционная мудрость тела и духа', n4:'Диетотерапия · ежедневное питание по сезонам',
+    g_title:'Долгосрочность: для тех, кто готов',
+    g_desc:'Даже лучший тренд достаётся только подготовленным. Укоренённое в базовых потребностях человека, он переживает циклы.',
+    g1:'Найдите своё место · чтобы нужные люди остались', g2:'Откройте каналы · чтобы хорошая работа была видна',
+    g3:'Стабильное снабжение · чтобы доверие не разрушилось', g4:'Передача опыта · сопровождать новичков, помогая избежать ошибок',
+    mf_title:'Высшая позитивная энергия · вместе с EACO',
+    mf_desc:'Повышать сознание, укреплять организации, двигать цивилизацию, поддерживать устойчивость, объединять разные модели — чтобы восточная мудрость звучала в унисон с глобальным сотрудничеством.',
+    mf_four:CANON_FOUR, mf_goals:CANON_GOALS, mf_principle:CANON_PRINCIPLE
+  },
+  ja: {
+    nav_momentum:'時代の勢い', nav_cognition:'認知の昇華', nav_niches:'多条の道', nav_longterm:'長期主義',
+    m_title:'時代の勢い：東方の知恵が戻ってくる',
+    m_desc:'これは神秘ではなく、時代の流れです。文化自信が高まり、東方文化が再び世界の舞台に立ち、中医はその中最も日常に近い分野です。',
+    m1:'千年の継承 · 養生の知恵が改めて見られる', m2:'自然に順う · 調養と養生が人々の視野に戻る',
+    m3:'文化自信 · 東方の知恵が世界の舞台へ', m4:'日常に寄り添う · 最も身近な生命の知恵',
+    c_title:'認知の昇華：一つの技から、一つの生命理念へ',
+    c_desc:'これからの中医産業は、診療や薬に留まらず、完全な生命理念と生き方そのものです。',
+    c1:'術を超えて · 生命理念とライフスタイル', c2:'認知を伝える · 文化は商品ではなく理解',
+    c3:'長く寄り添う · 自分をいたわることを日々の習慣に', c4:'信頼が根 · 認められれば、すべて自然に整う',
+    n_title:'多条の道、深い集中：どの細分にも天地がある',
+    n_desc:'同じ場所に殺到する必要はありません。一つの方向を深く極めれば、ひとつの集団を照らせます——人がある種の養生を思い浮かべたとき、まずあなたが思い出されます。',
+    n1:'功法養生 · 太極、八段錦、洗髄功', n2:'薬食同源 · 人に合わせた養生プラン',
+    n3:'経絡と情志 · 身心を調える伝統知', n4:'伝統食療 · 時を順う日々の養い',
+    g_title:'長期主義：準備した人にこそ',
+    g_desc:'どんな良い流れも、準備のできた人にしか訪れません。人間の根源的なニーズに根を下ろしているからこそ、周期を超えて続きます。',
+    g1:'正確なポジション · 適した人が残る', g2:'チャネルを開く · 良い技が見られる',
+    g3:'供給を安定させる · 信頼が崩れない', g4:'経験の継承 · 後に続く人を遠回りさせない',
+    mf_title:'高次元のポジティブエネルギー · EACO と共に',
+    mf_desc:'認知を高め、組織を強め、文明を進め、持続可能性を促し、多様なモデルを融合する——東方の知恵をグローバル協力と共鳴させます。',
+    mf_four:CANON_FOUR, mf_goals:CANON_GOALS, mf_principle:CANON_PRINCIPLE
+  },
+  de: {
+    nav_momentum:'Der Schwung', nav_cognition:'Erhöhte Kognition', nav_niches:'Viele Wege', nav_longterm:'Langfristigkeit',
+    m_title:'Der Schwung: östliche Weisheit kehrt zurück',
+    m_desc:'Keine Mystik — es ist der Zug unserer Zeit. Das kulturelle Selbstvertrauen wächst, östliche Kultur steht wieder auf der Weltbühne, und TCM ist der Teil, der dem Alltag am nächsten ist.',
+    m1:'Jahrtausende altes Erbe · Wellness-Weisheit neu gesehen', m2:'Der Natur folgen · Pflege und Ernährung rücken wieder in den Fokus',
+    m3:'Kulturelles Vertrauen · östliche Weisheit auf der Weltbühne', m4:'Alltagsnähe · die konkreteste Lebensweisheit',
+    c_title:'Erhöhte Kognition: vom Handwerk zur Lebensphilosophie',
+    c_desc:'Die TCM-Branche von morgen ist mehr als Praxen und Kräuter — sie ist eine vollständige Lebensphilosophie und eine Art zu leben.',
+    c1:'Jenseits der Technik · Lebensphilosophie und Lebensstil', c2:'Verständnis vermitteln · Kultur ist kein Produkt, sondern Einsicht',
+    c3:'Dauerhafte Begleitung · Fürsorge für sich zur täglichen Gewohnheit machen', c4:'Vertrauen als Wurzel · nach Anerkennung folgt alles von selbst',
+    n_title:'Viele Wege, tiefer Fokus: jede Nische hat ihre Welt',
+    n_desc:'Kein Grund, sich in eine Spur zu drängen. Gehen Sie in eine Richtung in die Tiefe und Sie erleuchten eine Gemeinschaft — wenn an eine bestimmte Art der Pflege gedacht wird, kommen Sie zuerst in den Sinn.',
+    n1:'Körperpraktiken · Tai Chi, Ba Duan Jin, Xi Sui Gong', n2:'Nahrung und Heilkraft · Pläne für jeden Menschen',
+    n3:'Meridiane und Gefühle · traditionelle Weisheit von Körper und Geist', n4:'Diätetherapie · tägliche Ernährung nach den Jahreszeiten',
+    g_title:'Langfristigkeit: für die Vorbereiteten',
+    g_desc:'Auch der beste Trend begünstigt nur die Gutvorbereiteten. In grundlegenden menschlichen Bedürfnissen verwurzelt, überdauert er Zyklen.',
+    g1:'Position finden · damit die Richtigen bleiben', g2:'Kanäle öffnen · damit gute Arbeit gesehen wird',
+    g3:'Stabile Lieferung · damit Vertrauen nicht bricht', g4:'Erfahrung weitergeben · Nachfolgende vor Umwegen bewahren',
+    mf_title:'Höherdimensionale positive Energie · mit EACO',
+    mf_desc:'Kognition heben, Organisationen stärken, Zivilisation voranbringen, Nachhaltigkeit fördern und vielfältige Modelle integrieren — damit östliche Weisheit mit globaler Zusammenarbeit resoniert.',
+    mf_four:CANON_FOUR, mf_goals:CANON_GOALS, mf_principle:CANON_PRINCIPLE
+  }
+};
+
+const I18N_FUTURE = {
+  zh: {
+    nav_future:'未来赛道', nav_paths:'人群布局',
+    f_title:'中医 × 未来赛道：让每一份努力站在时代趋势之上',
+    f_desc:'2027—2036，是新质生产力全面爆发的黄金周期。对中医而言，真正的机会不是等风口，而是把千年智慧嫁接到新产业上。',
+    f1:'AI × 中医 · 古籍数字化与智能辅助，行业经验 + AI 工具形成复合能力',
+    f2:'生命健康 × 中医 · 老龄化下的治未病、康复、抗衰与智慧养老',
+    f3:'数字虚实 × 中医 · 数字人讲中医、虚拟场景助力文化出海',
+    f4:'脑机接口 × 中医 · 关注神经康复与配套服务，长线布局不急于求成',
+    f5:'海洋经济 × 中医 · 海洋药材资源与滨海康养文旅',
+    f6:'具身智能 × 中医 · 服务机器人走进康养场景，拓展陪伴与照料方式',
+    f7:'新能源与新材料 × 中医 · 绿色低碳底座，支撑康养空间与数字基础设施',
+    f8:'低空经济 × 中医 · 低空文旅与应急救援，延伸康养服务半径',
+    f_quote:'赛道选对，不是一夜暴富，而是让每一份努力，都站在时代趋势之上。',
+    p_title:'不同年龄，不同的布局方式',
+    p_desc:'学生沉淀专业，青年拥抱工具，中年嫁接经验——赛道没有标准答案，只有适合自己的路径。',
+    p1:'在校学生 · 专业与经典同修，瞄准十年后的产业需求，提前积累项目作品',
+    p2:'有为青年 · 拥抱 AI 与数字内容，打造作品集，低成本完成跨界试错',
+    p3:'中年转型 · 切忌盲目裸辞，用几十年行业认知嫁接中医新赛道，发挥阅历优势',
+    p4:'共通原则 · 机遇留给提前布局、默默沉淀的人；长期学习，时间会回馈坚持的人'
+  },
+  en: {
+    nav_future:'Future Tracks', nav_paths:'Paths by Stage',
+    f_title:'TCM × future tracks: letting every effort stand on the tide of the times',
+    f_desc:'2027–2036 is a golden cycle for new productive forces. For TCM, the real opportunity is not waiting for a trend, but grafting millennia of wisdom onto new industries.',
+    f1:'AI × TCM · digitizing classics and smart assistance; industry experience + AI tools make irreplaceable composite skills',
+    f2:'Life health × TCM · prevention, rehabilitation, healthy aging and smart elderly care amid an aging population',
+    f3:'Digital virtual × TCM · digital presenters and virtual scenes helping TCM culture travel the world',
+    f4:'Brain-computer interface × TCM · focus on neuro-rehabilitation and supporting services; a long-term play, not a quick win',
+    f5:'Marine economy × TCM · marine medicinal resources and coastal wellness tourism',
+    f6:'Embodied intelligence × TCM · service robots entering care settings, expanding companionship and support',
+    f7:'New energy & materials × TCM · a green, low-carbon foundation for wellness spaces and digital infrastructure',
+    f8:'Low-altitude economy × TCM · aerial tourism and emergency response extending the reach of care services',
+    f_quote:'Choosing the right track is not about getting rich overnight — it is about letting every effort stand on the tide of the times.',
+    p_title:'Different stages, different strategies',
+    p_desc:'Students build foundations, youth embrace tools, mid-career professionals graft experience — there is no single answer, only the path that fits you.',
+    p1:'Students · study your major alongside the classics, aim at the industry needs ten years out, and build a portfolio early',
+    p2:'Young professionals · embrace AI and digital content, build a portfolio, and cross over with low-cost experiments',
+    p3:'Mid-career · never quit blindly; graft decades of industry insight onto new TCM tracks and turn experience into an edge',
+    p4:'Shared principle · opportunities favor those who prepare early and keep refining; time rewards those who persist'
+  },
+  hi: {
+    nav_future:'भविष्य के क्षेत्र', nav_paths:'चरणानुसार रास्ते',
+    f_title:'TCM × भविष्य के क्षेत्र: हर प्रयास को समय की धारा पर खड़ा करें',
+    f_desc:'2027—2036 नई उत्पादक शक्तियों का स्वर्ण चक्र है। TCM के लिए असली अवसर प्रवृत्ति का इंतज़ार नहीं, बल्कि सहस्राब्दी ज्ञान को नए उद्योगों से जोड़ना है।',
+    f1:'AI × TCM · ग्रंथों का डिजिटलीकरण और बुद्धिमान सहायता; अनुभव + AI उपकरण = अद्वितीय कौशल',
+    f2:'जीवन स्वास्थ्य × TCM · वृद्धावस्था में निवारण, पुनर्वास, स्वस्थ वृद्धावस्था और स्मार्ट देखभाल',
+    f3:'डिजिटल वर्चुअल × TCM · डिजिटल प्रस्तोता और वर्चुअल दृश्य, TCM संस्कृति को विश्व तक ले जाना',
+    f4:'ब्रेन-कंप्यूटर इंटरफ़ेस × TCM · न्यूरो-रिहैबिलिटेशन और सहायक सेवाओं पर ध्यान; दीर्घकालिक, जल्दबाज़ी नहीं',
+    f5:'समुद्री अर्थव्यवस्था × TCM · समुद्री औषधि संसाधन और तटीय कल्याण पर्यटन',
+    f6:'एम्बॉडीड इंटेलिजेंस × TCM · सेवा रोबोट देखभाल में, साथ और सहायता के नए तरीके',
+    f7:'नई ऊर्जा एवं सामग्री × TCM · हरित आधार, कल्याण स्थलों और डिजिटल ढाँचे के लिए',
+    f8:'निम्न-ऊँचाई अर्थव्यवस्था × TCM · हवाई पर्यटन और आपदा सहायता, देखभाल की पहुँच बढ़ाना',
+    f_quote:'सही क्षेत्र चुनना रातों-रात अमीर होना नहीं — यह हर प्रयास को समय की धारा पर खड़ा करना है।',
+    p_title:'अलग उम्र, अलग रास्ते',
+    p_desc:'विद्यार्थी आधार बनाएँ, युवा उपकरण अपनाएँ, मध्यम आयु वाले अनुभव जोड़ें — कोई एक उत्तर नहीं, बस आपके लिए सही रास्ता।',
+    p1:'विद्यार्थी · विषय के साथ ग्रंथ पढ़ें, दस साल बाद की आवश्यकताएँ देखें, जल्दी परियोजनाएँ बनाएँ',
+    p2:'युवा व्यावसायिक · AI और डिजिटल सामग्री अपनाएँ, पोर्टफ़ोलियो बनाएँ, कम लागत में नए क्षेत्र आज़माएँ',
+    p3:'मध्यम आयु · अंधाधुंध इस्तीफ़ा न करें; दशकों के अनुभव को नए TCM क्षेत्रों से जोड़ें',
+    p4:'समान सिद्धांत · अवसर जल्दी तैयार और लगातार सुधार करने वालों के लिए; समय धैर्य को इनाम देता है'
+  },
+  ar: {
+    nav_future:'المسارات المستقبلية', nav_paths:'مسارات حسب المرحلة',
+    f_title:'الطب الصيني × المسارات المستقبلية: اجعل كل جهدك على موجة العصر',
+    f_desc:'2027–2036 دورة ذهبية لقوى الإنتاج الجديدة. أمام الطب الصيني، الفرصة الحقيقية ليست انتظار الموجة، بل تطعيم حكمة الألفيات في صناعات جديدة.',
+    f1:'الذكاء الاصطناعي × الطب الصيني · رقمنة النصوص والمساعدة الذكية؛ الخبرة + أدوات الذكاء الاصطناعي = مهارات لا تُعوّض',
+    f2:'صحة الحياة × الطب الصيني · الوقاية والتأهيل والشيخوخة الصحية والرعاية الذكية مع تقدم العمر',
+    f3:'الواقع الرقمي × الطب الصيني · مقدمون رقميون ومشاهد افتراضية تنقل ثقافة الطب الصيني إلى العالم',
+    f4:'واجهة الدماغ والحاسوب × الطب الصيني · التركيز على التأهيل العصبي والخدمات المرافقة؛ استثمار طويل الأمد لا مكسب سريع',
+    f5:'الاقتصاد البحري × الطب الصيني · موارد طبية بحرية وسياحة عافية ساحلية',
+    f6:'الذكاء المجسّد × الطب الصيني · روبوتات الخدمة في مرافق الرعاية، أساليب جديدة للمرافقة والدعم',
+    f7:'الطاقة والمواد الجديدة × الطب الصيني · أساس أخضر منخفض الكربون لمساحات العافية والبنية الرقمية',
+    f8:'اقتصاد الارتفاع المنخفض × الطب الصيني · سياحة جوية واستجابة طارئة توسّع نطاق خدمات الرعاية',
+    f_quote:'اختيار المسار الصحيح ليس ثراءً بين عشية وضحاها — بل جعل كل جهدك على موجة العصر.',
+    p_title:'لكل مرحلة مسارها',
+    p_desc:'الطلاب يبنون الأساس، والشباب يتبنون الأدوات، ومن في منتصف العمر يطعّمون الخبرة — لا إجابة واحدة، بل المسار الذي يناسبك.',
+    p1:'الطلاب · ادرسوا تخصصكم مع النصوص الكلاسيكية، انظروا إلى احتياجات بعد عشر سنوات، وابنوا مشاريع مبكرًا',
+    p2:'الشباب · تبنّوا الذكاء الاصطناعي والمحتوى الرقمي، ابنوا ملف أعمال، وجرّبوا الانتقال بتكلفة منخفضة',
+    p3:'منتصف العمر · لا تستقيلوا عشوائيًا؛ طعّموا عقودًا من الخبرة في مسارات الطب الصيني الجديدة',
+    p4:'مبدأ مشترك · الفرص لمن أعدّوا أنفسهم مبكرًا وواصلوا التحسين؛ الزمن يكافئ المثابرة'
+  },
+  pt: {
+    nav_future:'Novos Setores', nav_paths:'Caminhos por Etapa',
+    f_title:'MTC × novos setores: colocando cada esforço na maré do tempo',
+    f_desc:'2027–2036 é um ciclo dourado das novas forças produtivas. Para a MTC, a oportunidade real não é esperar a maré, mas enxertar a sabedoria de milênios em novas indústrias.',
+    f1:'IA × MTC · digitalização de clássicos e assistência inteligente; experiência + ferramentas de IA geram competências insubstituíveis',
+    f2:'Saúde e vida × MTC · prevenção, reabilitação, envelhecimento saudável e cuidado inteligente no contexto do envelhecimento',
+    f3:'Virtual × MTC · apresentadores digitais e cenários virtuais levando a cultura da MTC ao mundo',
+    f4:'Interface cérebro-computador × MTC · foco em reabilitação neurológica e serviços de apoio; longo prazo, sem pressa',
+    f5:'Economia marinha × MTC · recursos medicinais marinhos e turismo de bem-estar costeiro',
+    f6:'Inteligência incorporada × MTC · robôs de serviço em ambientes de cuidado, ampliando companhia e apoio',
+    f7:'Nova energia e materiais × MTC · base verde e de baixo carbono para espaços de bem-estar e infraestrutura digital',
+    f8:'Economia de baixa altitude × MTC · turismo aéreo e resposta a emergências ampliando o alcance dos cuidados',
+    f_quote:'Escolher o setor certo não é enriquecer da noite para o dia — é colocar cada esforço na maré do tempo.',
+    p_title:'Cada etapa, um caminho',
+    p_desc:'Estudantes constroem bases, jovens adotam ferramentas, adultos enxertam experiência — não há uma resposta única, apenas o caminho que combina com você.',
+    p1:'Estudantes · estudem a especialidade junto com os clássicos, olhem as necessidades de dez anos à frente e construam projetos cedo',
+    p2:'Jovens · adotem IA e conteúdo digital, montem um portfólio e experimentem transições de baixo custo',
+    p3:'Meia-idade · não peçam demissão por impulso; enxertem décadas de experiência nos novos setores da MTC',
+    p4:'Princípio comum · oportunidades para quem se prepara cedo e melhora sem parar; o tempo recompensa a persistência'
+  },
+  es: {
+    nav_future:'Nuevos Sectores', nav_paths:'Caminos por Etapa',
+    f_title:'MTC × nuevos sectores: poniendo cada esfuerzo en la marea del tiempo',
+    f_desc:'2027–2036 es un ciclo dorado de las nuevas fuerzas productivas. Para la MTC, la oportunidad real no es esperar la marea, sino injertar la sabiduría de milenios en industrias nuevas.',
+    f1:'IA × MTC · digitalización de clásicos y asistencia inteligente; experiencia + herramientas de IA = competencias insustituibles',
+    f2:'Salud y vida × MTC · prevención, rehabilitación, envejecimiento saludable y cuidado inteligente ante el envejecimiento',
+    f3:'Virtual × MTC · presentadores digitales y escenarios virtuales que llevan la cultura de la MTC al mundo',
+    f4:'Interfaz cerebro-computadora × MTC · enfoque en rehabilitación neurológica y servicios de apoyo; largo plazo, sin prisas',
+    f5:'Economía marina × MTC · recursos medicinales marinos y turismo de bienestar costero',
+    f6:'Inteligencia encarnada × MTC · robots de servicio en entornos de cuidado, ampliando compañía y apoyo',
+    f7:'Nueva energía y materiales × MTC · base verde y de bajo carbono para espacios de bienestar e infraestructura digital',
+    f8:'Economía de baja altitud × MTC · turismo aéreo y respuesta a emergencias que amplían el alcance del cuidado',
+    f_quote:'Elegir el sector correcto no es hacerse rico de la noche a la mañana — es poner cada esfuerzo en la marea del tiempo.',
+    p_title:'Cada etapa, un camino',
+    p_desc:'Los estudiantes construyen bases, los jóvenes adoptan herramientas, los adultos injertan experiencia — no hay una sola respuesta, solo el camino que encaja contigo.',
+    p1:'Estudiantes · estudien la especialidad junto a los clásicos, miren las necesidades de dentro de diez años y creen proyectos pronto',
+    p2:'Jóvenes · adopten IA y contenido digital, construyan una cartera y experimenten transiciones de bajo costo',
+    p3:'Madurez · no renuncien por impulso; injerten décadas de experiencia en los nuevos sectores de la MTC',
+    p4:'Principio común · las oportunidades llegan a quienes se preparan temprano y siguen mejorando; el tiempo premia la constancia'
+  },
+  fr: {
+    nav_future:'Nouveaux Secteurs', nav_paths:'Parcours par Étape',
+    f_title:'MTC × nouveaux secteurs : placer chaque effort sur la vague du temps',
+    f_desc:'2027–2036 est un cycle d’or des nouvelles forces productives. Pour la MTC, la vraie opportunité n’est pas d’attendre la vague, mais de greffer une sagesse millénaire sur de nouvelles industries.',
+    f1:'IA × MTC · numérisation des classiques et assistance intelligente ; expérience + outils IA = compétences irremplaçables',
+    f2:'Santé et vie × MTC · prévention, rééducation, vieillissement en bonne santé et aide intelligente face au vieillissement',
+    f3:'Numérique × MTC · présentateurs numériques et scènes virtuelles diffusant la culture de la MTC dans le monde',
+    f4:'Interface cerveau-ordinateur × MTC · focus sur la rééducation neurologique et les services d’accompagnement ; long terme, sans précipitation',
+    f5:'Économie maritime × MTC · ressources médicinales marines et tourisme de bien-être côtier',
+    f6:'Intelligence incarnée × MTC · robots de service dans les lieux de soin, élargissant compagnie et soutien',
+    f7:'Nouvelle énergie et matériaux × MTC · socle vert et bas carbone pour les espaces de bien-être et l’infrastructure numérique',
+    f8:'Économie de basse altitude × MTC · tourisme aérien et secours d’urgence étendant la portée des soins',
+    f_quote:'Choisir le bon secteur, ce n’est pas s’enrichir du jour au lendemain — c’est placer chaque effort sur la vague du temps.',
+    p_title:'Chaque âge, son parcours',
+    p_desc:'Les étudiants construisent les fondations, les jeunes adoptent les outils, les adultes greffent l’expérience — il n’y a pas de réponse unique, seulement le chemin qui vous convient.',
+    p1:'Étudiants · étudiez la spécialité avec les classiques, anticipez les besoins dans dix ans et créez des projets tôt',
+    p2:'Jeunes · adoptez l’IA et le contenu numérique, constituez un portfolio et tentez des transitions à faible coût',
+    p3:'Âge mûr · ne démissionnez pas par impulsion ; greffez des décennies d’expérience sur les nouveaux secteurs de la MTC',
+    p4:'Principe commun · les opportunités vont à ceux qui se préparent tôt et progressent sans cesse ; le temps récompense la constance'
+  },
+  ru: {
+    nav_future:'Новые траектории', nav_paths:'Пути по этапам',
+    f_title:'ТКМ × новые траектории: поставить каждый труд на волну времени',
+    f_desc:'2027–2036 — золотой цикл новых производительных сил. Для ТКМ настоящая возможность не в ожидании тренда, а в прививке тысячелетней мудрости к новым отраслям.',
+    f1:'ИИ × ТКМ · оцифровка классиков и интеллектуальная помощь; опыт + инструменты ИИ = незаменимые навыки',
+    f2:'Здоровье и жизнь × ТКМ · профилактика, реабилитация, здоровое старение и умный уход в условиях старения',
+    f3:'Цифровая среда × ТКМ · цифровые ведущие и виртуальные сцены несут культуру ТКМ в мир',
+    f4:'Интерфейс мозг-компьютер × ТКМ · акцент на нейрореабилитации и сопутствующих услугах; долгосрок, без спешки',
+    f5:'Морская экономика × ТКМ · морские лекарственные ресурсы и приморский оздоровительный туризм',
+    f6:'Воплощённый ИИ × ТКМ · сервисные роботы в сфере ухода, новые формы поддержки и общения',
+    f7:'Новая энергия и материалы × ТКМ · зелёная низкоуглеродная основа для пространств здоровья и цифровой инфраструктуры',
+    f8:'Низковысотная экономика × ТКМ · воздушный туризм и экстренная помощь расширяют охват услуг ухода',
+    f_quote:'Выбрать верную траекторию — это не обогащение за одну ночь, а постановка каждого труда на волну времени.',
+    p_title:'Каждый возраст — свой путь',
+    p_desc:'Студенты строят фундамент, молодёжь осваивает инструменты, взрослые прививают опыт — нет одного ответа, есть путь, подходящий именно вам.',
+    p1:'Студенты · изучайте специальность вместе с классиками, смотрите на потребности через десять лет, создавайте проекты заранее',
+    p2:'Молодёжь · осваивайте ИИ и цифровой контент, собирайте портфолио, пробуйте переходы с малыми затратами',
+    p3:'Средний возраст · не бросайте работу опрометчиво; прививайте десятилетия опыта к новым траекториям ТКМ',
+    p4:'Общий принцип · возможности достаются тем, кто готовится заранее и постоянно совершенствуется; время награждает упорство'
+  },
+  ja: {
+    nav_future:'未来分野', nav_paths:'年代別の道筋',
+    f_title:'中医 × 未来分野：すべての努力を時代の潮流に立たせる',
+    f_desc:'2027—2036は新質生産力が全面開花する黄金期です。中医にとって本当の機会は流れを待つことではなく、千年の知恵を新しい産業に接ぎ木することです。',
+    f1:'AI × 中医 · 古典のデジタル化と知能支援、業界経験＋AIツールで代替不能な複合能力に',
+    f2:'生命健康 × 中医 · 高齢化下の治未病、リハビリ、抗老化、スマート介護',
+    f3:'デジタル仮想 × 中医 · デジタル司会者と仮想空間で中医文化を世界へ',
+    f4:'ブレイン・コンピュータ・インターフェース × 中医 · 神経リハビリと周辺サービスに注目、長期視点で急がず',
+    f5:'海洋経済 × 中医 · 海洋薬用資源と浜海ウェルネス観光',
+    f6:'具身知能 × 中医 · サービスロボットが介護現場へ、寄り添いと支援の新しい形',
+    f7:'新エネルギー・新素材 × 中医 · グリーン低炭素の基盤がウェルネス空間とデジタル基盤を支える',
+    f8:'低空経済 × 中医 · 空中文旅と応急救助でケアの届く範囲を広げる',
+    f_quote:'正しい分野を選ぶとは、一夜にして豊かになることではなく、すべての努力を時代の潮流に立たせることです。',
+    p_title:'年代ごとに、違う戦略',
+    p_desc:'学生は基礎を、青年は道具を、中年は経験を接ぎ木する。正解は一つではなく、自分に合う道があります。',
+    p1:'在学生 · 専門と古典を併修し、十年後の産業需要を見据え、早くから作品を積む',
+    p2:'青年 · AIとデジタルコンテンツを味方に、ポートフォリオを作り、低コストで分野横断を試す',
+    p3:'中年 · 安易な退職は禁物。長年の業界知見を中医の新分野に接ぎ木し、経験を武器に',
+    p4:'共通原則 · 機会は早く準備し黙々と磨く人に。時は歩み続ける人に報います'
+  },
+  de: {
+    nav_future:'Neue Felder', nav_paths:'Wege nach Lebensphase',
+    f_title:'TCM × neue Felder: jede Anstrengung auf die Welle der Zeit stellen',
+    f_desc:'2027–2036 ist ein goldenes Zyklus der neuen Produktivkräfte. Für die TCM liegt die echte Chance nicht im Warten auf einen Trend, sondern im Pfropfen jahrtausendealter Weisheit auf neue Branchen.',
+    f1:'KI × TCM · Digitalisierung der Klassiker und intelligente Unterstützung; Erfahrung + KI-Werkzeuge = unersetzliche Kompetenzen',
+    f2:'Gesundheit & Leben × TCM · Prävention, Rehabilitation, gesundes Altern und intelligente Pflege im Alterungsprozess',
+    f3:'Digital-virtual × TCM · digitale Moderatoren und virtuelle Szenen tragen TCM-Kultur in die Welt',
+    f4:'Gehirn-Computer-Schnittstelle × TCM · Fokus auf Neurorehabilitation und Begleitdienste; langfristig, ohne Eile',
+    f5:'Meereswirtschaft × TCM · marine Heilpflanzen und Küstentourismus für Wohlbefinden',
+    f6:'Embodied Intelligence × TCM · Serviceroboter in der Pflege, neue Formen von Begleitung und Unterstützung',
+    f7:'Neue Energie & Materialien × TCM · grüne, CO2-arme Basis für Wellness-Räume und digitale Infrastruktur',
+    f8:'Niedrigflug-Wirtschaft × TCM · Lufttourismus und Notfallhilfe erweitern die Reichweite von Pflege',
+    f_quote:'Den richtigen Bereich zu wählen bedeutet nicht, über Nacht reich zu werden — sondern jede Anstrengung auf die Welle der Zeit zu stellen.',
+    p_title:'Jedes Alter, ein anderer Weg',
+    p_desc:'Studierende bauen Fundamente, Jugendliche nutzen Werkzeuge, Erwachsene pfropfen Erfahrung auf — es gibt keine einzige Antwort, nur den passenden Weg.',
+    p1:'Studierende · Studium gemeinsam mit den Klassikern, Bedarfe in zehn Jahren im Blick, früh Projekte sammeln',
+    p2:'Jugendliche · KI und digitale Inhalte nutzen, ein Portfolio bauen, diverse Wechsel mit geringem Aufwand erproben',
+    p3:'Mitte des Lebens · nicht unüberlegt kündigen; Jahrzehnte an Erfahrung auf neue TCM-Felder pfropfen',
+    p4:'Gemeinsames Prinzip · Chancen gehören denen, die früh vorbereiten und stetig verbessern; Zeit belohnt Ausdauer'
+  }
+};
+
+const I18N_LIBRARY = {
+  zh: {
+    nav_library:'典籍书架', f9:'半导体与集成电路 × 中医 · 高端制造底座，支撑诊疗设备与康养硬件自主可控',
+    lib_title:'典籍书架 · 华夏中医经典 100 书',
+    lib_desc:'按学术地位、临床实用价值与传承影响整理的阅读路径，不是排行榜。',
+    lib_note:'编选口径：以中华中医药学会《中医必读百部名著》（华夏出版社 2007）选目为骨架，参考岳美中为全国中医研究生班拟定的必读书目，补入公认奠基经典与现代规范教材。',
+    lib_search_ph:'搜索书名、作者或关键词…', lib_all:'全部', lib_count:'显示 {n} 本', lib_none:'没有匹配的典籍，试试其他关键词或分类。',
+    lib_cat1:'医经基础', lib_cat2:'伤寒金匮', lib_cat3:'温病疫病', lib_cat4:'本草药学', lib_cat5:'方剂方书', lib_cat6:'诊法辨证',
+    lib_cat7:'内科杂病', lib_cat8:'妇科儿科', lib_cat9:'针灸推拿', lib_cat10:'外科伤科', lib_cat11:'养生导引', lib_cat12:'医案医话',
+    lib_path1_t:'入门层 · 1—2 周', lib_path1:'《内经知要》→《中医基础理论》→《濒湖脉学》→《汤头歌诀》→《本草备要》',
+    lib_path2_t:'经典层 · 1—3 个月', lib_path2:'《素问》《灵枢》→《伤寒论》→《金匮要略》→《温病条辨》',
+    lib_path3_t:'临床层 · 长期', lib_path3:'按自身方向从内科 / 妇科 / 儿科 / 针灸 / 外科各挑 2—3 本深读',
+    lib_path4_t:'升华层 · 贯穿', lib_path4:'《临证指南医案》《洄溪医案》《冷庐医话》对照经典反复读',
+    lib_principle:'经典要"背"，专科要"用"，医案要"想"——不要贪多，一年精读十本，胜过泛览百本。'
+  },
+  en: {
+    nav_library:'Classic Library', f9:'Semiconductors × TCM · advanced manufacturing base for independent diagnostic and wellness hardware',
+    lib_title:'Classic Library · 100 Essential TCM Books',
+    lib_desc:'A reading path by scholarly standing, clinical value and lasting influence — not a ranking.',
+    lib_note:'Selection basis: built on the Chinese Association of TCM’s "100 Essential TCM Classics" (Huaxia Publishing, 2007), referencing Yue Meizhong’s list for national TCM graduate students, plus foundational classics and modern standard textbooks.',
+    lib_search_ph:'Search title, author or keyword…', lib_all:'All', lib_count:'Showing {n} books', lib_none:'No matching books. Try another keyword or category.',
+    lib_cat1:'Medical Classics', lib_cat2:'Cold Damage', lib_cat3:'Warm Diseases', lib_cat4:'Materia Medica', lib_cat5:'Formulas', lib_cat6:'Diagnostics',
+    lib_cat7:'Internal Medicine', lib_cat8:'Women & Children', lib_cat9:'Acupuncture', lib_cat10:'Surgery', lib_cat11:'Nourishing Life', lib_cat12:'Case Records',
+    lib_path1_t:'Entry · 1–2 weeks', lib_path1:'《内经知要》→《中医基础理论》→《濒湖脉学》→《汤头歌诀》→《本草备要》',
+    lib_path2_t:'Classics · 1–3 months', lib_path2:'《素问》《灵枢》→《伤寒论》→《金匮要略》→《温病条辨》',
+    lib_path3_t:'Clinical · long term', lib_path3:'Choose 2–3 books in your field: internal medicine / gynecology / pediatrics / acupuncture / surgery, and study them deeply',
+    lib_path4_t:'Depth · throughout', lib_path4:'《临证指南医案》《洄溪医案》《冷庐医话》 reread against the classics',
+    lib_principle:'Memorize the classics, apply the specialty, reflect on the cases — ten books read deeply in a year beat a hundred skimmed.'
+  },
+  hi: {
+    nav_library:'शास्त्रीय पुस्तकालय', f9:'सेमीकंडक्टर × TCM · निदान उपकरणों और कल्याण हार्डवेयर के लिए उन्नत विनिर्माण आधार',
+    lib_title:'शास्त्रीय पुस्तकालय · 100 आवश्यक TCM पुस्तकें',
+    lib_desc:'विद्वत्ता, नैदानिक मूल्य और स्थायी प्रभाव पर आधारित पठन मार्ग — कोई रैंकिंग नहीं।',
+    lib_note:'संकलन आधार: चाइनीज़ एसोसिएशन ऑफ TCM की "100 आवश्यक TCM क्लासिक्स" (2007), राष्ट्रीय स्नातकोत्तर छात्रों के लिए युए मेइज़ोंग की सूची, तथा मूलभूत क्लासिक और आधुनिक पाठ्यपुस्तकें।',
+    lib_search_ph:'शीर्षक, लेखक या कीवर्ड खोजें…', lib_all:'सभी', lib_count:'{n} पुस्तकें दिखाई गईं', lib_none:'कोई मेल नहीं। दूसरा कीवर्ड या श्रेणी आज़माएँ।',
+    lib_cat1:'चिकित्सा क्लासिक', lib_cat2:'शीतज्वर', lib_cat3:'उष्ण रोग', lib_cat4:'औषधि विज्ञान', lib_cat5:'फॉर्मूले', lib_cat6:'निदान',
+    lib_cat7:'आंतरिक रोग', lib_cat8:'स्त्री एवं बाल', lib_cat9:'एक्यूपंक्चर', lib_cat10:'शल्य चिकित्सा', lib_cat11:'आयुर्वर्धन', lib_cat12:'रोगी वृत्तांत',
+    lib_path1_t:'प्रारंभ · 1–2 सप्ताह', lib_path1:'《内经知要》→《中医基础理论》→《濒湖脉学》→《汤头歌诀》→《本草备要》',
+    lib_path2_t:'क्लासिक · 1–3 महीने', lib_path2:'《素问》《灵枢》→《伤寒论》→《金匮要略》→《温病条辨》',
+    lib_path3_t:'नैदानिक · दीर्घकालिक', lib_path3:'अपनी दिशा के अनुसार आंतरिक / स्त्री / बाल / एक्यूपंक्चर / शल्य से 2–3 पुस्तकें गहराई से पढ़ें',
+    lib_path4_t:'गहन · पूरे समय', lib_path4:'《临证指南医案》《洄溪医案》《冷庐医话》 को क्लासिक से जोड़कर बार-बार पढ़ें',
+    lib_principle:'क्लासिक याद रखें, विशेषज्ञता लागू करें, मामलों पर विचार करें — एक वर्ष में दस पुस्तकें गहराई से, सौ की सतही पाठ से बेहतर।'
+  },
+  ar: {
+    nav_library:'مكتبة الكلاسيكيات', f9:'أشباه الموصلات × الطب الصيني · قاعدة تصنيع متقدمة للأجهزة التشخيصية ومعدات العافية',
+    lib_title:'مكتبة الكلاسيكيات · 100 كتاب جوهري في الطب الصيني',
+    lib_desc:'مسار قراءة وفق المكانة العلمية والقيمة السريرية والتأثير الدائم — ليس تصنيفًا تنافسيًا.',
+    lib_note:'أساس الاختيار: استنادًا إلى «مئة كتاب كلاسيكي جوهري في الطب الصيني» (دار هواشيا للنشر، 2007)، وقائمة يوي ميتشونغ لطلاب الدراسات العليا، مع الكلاسيكيات المؤسِّسة والكتب المدرسية الحديثة.',
+    lib_search_ph:'ابحث بالعنوان أو المؤلف أو كلمة مفتاحية…', lib_all:'الكل', lib_count:'عرض {n} كتابًا', lib_none:'لا توجد نتائج. جرّب كلمة أخرى أو تصنيفًا آخر.',
+    lib_cat1:'النظريات الأساسية', lib_cat2:'الأضرار الباردة', lib_cat3:'الأمراض الحارة', lib_cat4:'الأدوية', lib_cat5:'الوصفات', lib_cat6:'التشخيص',
+    lib_cat7:'الأمراض الباطنية', lib_cat8:'النساء والأطفال', lib_cat9:'الوخز بالإبر', lib_cat10:'الجراحة', lib_cat11:'العناية بالحياة', lib_cat12:'الحالات السريرية',
+    lib_path1_t:'المدخل · 1–2 أسبوع', lib_path1:'《内经知要》→《中医基础理论》→《濒湖脉学》→《汤头歌诀》→《本草备要》',
+    lib_path2_t:'الكلاسيكيات · 1–3 أشهر', lib_path2:'《素问》《灵枢》→《伤寒论》→《金匮要略》→《温病条辨》',
+    lib_path3_t:'السريري · طويل الأمد', lib_path3:'اختر 2–3 كتب من تخصصك: باطني / نساء / أطفال / وخز بالإبر / جراحة واقرأها بعمق',
+    lib_path4_t:'التعمق · مستمر', lib_path4:'《临证指南医案》《洄溪医案》《冷庐医话》 تُقرأ مجددًا مع الكلاسيكيات',
+    lib_principle:'احفظ الكلاسيكيات، طبّق التخصص، وتأمّل الحالات — عشرة كتب بقراءة متعمقة في عام أفضل من مئة كتاب مرورًا خفيفًا.'
+  },
+  pt: {
+    nav_library:'Biblioteca clássica', f9:'Semicondutores × TCM · base de manufatura avançada para equipamentos diagnósticos e de bem-estar',
+    lib_title:'Biblioteca clássica · 100 livros essenciais de TCM',
+    lib_desc:'Um percurso de leitura por mérito acadêmico, valor clínico e influência duradoura — não um ranking.',
+    lib_note:'Critério: baseado nos "100 Clássicos Essenciais da TCM" (Associação Chinesa de TCM, 2007), na lista de Yue Meizhong para pós-graduandos, acrescido de clássicos fundamentais e manuais modernos.',
+    lib_search_ph:'Buscar título, autor ou palavra-chave…', lib_all:'Todos', lib_count:'{n} livros exibidos', lib_none:'Nenhum resultado. Tente outra palavra ou categoria.',
+    lib_cat1:'Clássicos médicos', lib_cat2:'Danos pelo frio', lib_cat3:'Doenças quentes', lib_cat4:'Matéria médica', lib_cat5:'Fórmulas', lib_cat6:'Diagnóstico',
+    lib_cat7:'Clínica geral', lib_cat8:'Mulheres e crianças', lib_cat9:'Acupuntura', lib_cat10:'Cirurgia', lib_cat11:'Cultivar a vida', lib_cat12:'Casos clínicos',
+    lib_path1_t:'Início · 1–2 semanas', lib_path1:'《内经知要》→《中医基础理论》→《濒湖脉学》→《汤头歌诀》→《本草备要》',
+    lib_path2_t:'Clássicos · 1–3 meses', lib_path2:'《素问》《灵枢》→《伤寒论》→《金匮要略》→《温病条辨》',
+    lib_path3_t:'Clínica · longo prazo', lib_path3:'Escolha 2–3 livros da sua área: clínica geral / ginecologia / pediatria / acupuntura / cirurgia e estude profundamente',
+    lib_path4_t:'Aprofundamento · contínuo', lib_path4:'《临证指南医案》《洄溪医案》《冷庐医话》 relidos à luz dos clássicos',
+    lib_principle:'Decore os clássicos, aplique a especialidade, reflita sobre os casos — dez livros bem lidos num ano valem mais que cem folheados.'
+  },
+  es: {
+    nav_library:'Biblioteca clásica', f9:'Semiconductores × TCM · base de fabricación avanzada para equipos diagnósticos y de bienestar',
+    lib_title:'Biblioteca clásica · 100 libros esenciales de TCM',
+    lib_desc:'Una ruta de lectura por rigor académico, valor clínico e influencia duradera — no un ranking.',
+    lib_note:'Criterio: basado en "100 clásicos esenciales de TCM" (Asociación China de TCM, 2007), la lista de Yue Meizhong para estudiantes de posgrado, más clásicos fundacionales y manuales modernos.',
+    lib_search_ph:'Buscar título, autor o palabra clave…', lib_all:'Todos', lib_count:'{n} libros mostrados', lib_none:'Sin resultados. Pruebe otra palabra o categoría.',
+    lib_cat1:'Clásicos médicos', lib_cat2:'Daño por frío', lib_cat3:'Enfermedades cálidas', lib_cat4:'Materia médica', lib_cat5:'Fórmulas', lib_cat6:'Diagnóstico',
+    lib_cat7:'Medicina interna', lib_cat8:'Mujeres y niños', lib_cat9:'Acupuntura', lib_cat10:'Cirugía', lib_cat11:'Cultivar la vida', lib_cat12:'Casos clínicos',
+    lib_path1_t:'Inicio · 1–2 semanas', lib_path1:'《内经知要》→《中医基础理论》→《濒湖脉学》→《汤头歌诀》→《本草备要》',
+    lib_path2_t:'Clásicos · 1–3 meses', lib_path2:'《素问》《灵枢》→《伤寒论》→《金匮要略》→《温病条辨》',
+    lib_path3_t:'Clínica · largo plazo', lib_path3:'Elija 2–3 libros según su orientación: interna / ginecología / pediatría / acupuntura / cirugía y estúdielos a fondo',
+    lib_path4_t:'Profundización · continuo', lib_path4:'《临证指南医案》《洄溪医案》《冷庐医话》 releídos a la luz de los clásicos',
+    lib_principle:'Memorice los clásicos, aplique la especialidad, reflexione sobre los casos — diez libros leídos a fondo en un año valen más que cien hojeados.'
+  },
+  fr: {
+    nav_library:'Bibliothèque classique', f9:'Semi-conducteurs × TCM · base de fabrication avancée pour des équipements de diagnostic et de bien-être',
+    lib_title:'Bibliothèque classique · 100 livres essentiels de TCM',
+    lib_desc:'Un parcours de lecture selon le poids académique, la valeur clinique et l’influence durable — pas un classement compétitif.',
+    lib_note:'Critère : d’après « 100 classiques essentiels de TCM » (Association chinoise de TCM, 2007), la liste de Yue Meizhong pour les étudiants de cycle supérieur, complétés par les classiques fondateurs et les manuels modernes.',
+    lib_search_ph:'Rechercher un titre, un auteur ou un mot-clé…', lib_all:'Tous', lib_count:'{n} livres affichés', lib_none:'Aucun résultat. Essayez un autre mot ou une autre catégorie.',
+    lib_cat1:'Classiques médicaux', lib_cat2:'Lésions par le froid', lib_cat3:'Maladies chaudes', lib_cat4:'Matière médicale', lib_cat5:'Formules', lib_cat6:'Diagnostic',
+    lib_cat7:'Médecine interne', lib_cat8:'Femmes et enfants', lib_cat9:'Acupuncture', lib_cat10:'Chirurgie', lib_cat11:'Nourrir la vie', lib_cat12:'Cas cliniques',
+    lib_path1_t:'Début · 1–2 semaines', lib_path1:'《内经知要》→《中医基础理论》→《濒湖脉学》→《汤头歌诀》→《本草备要》',
+    lib_path2_t:'Classiques · 1–3 mois', lib_path2:'《素问》《灵枢》→《伤寒论》→《金匮要略》→《温病条辨》',
+    lib_path3_t:'Clinique · long terme', lib_path3:'Choisissez 2 à 3 livres selon votre voie : interne / gynécologie / pédiatrie / acupuncture / chirurgie et étudiez-les en profondeur',
+    lib_path4_t:'Approfondissement · permanent', lib_path4:'《临证指南医案》《洄溪医案》《冷庐医话》 relus à la lumière des classiques',
+    lib_principle:'Apprenez les classiques par cœur, appliquez la spécialité, méditez sur les cas — dix livres lus en profondeur valent mieux que cent parcourus.'
+  },
+  ru: {
+    nav_library:'Классическая библиотека', f9:'Полупроводники × ТКМ · высокотехнологичная база для диагностического оборудования и средств оздоровления',
+    lib_title:'Классическая библиотека · 100 ключевых книг по ТКМ',
+    lib_desc:'Маршрут чтения по научному значению, клинической пользе и влиянию — не рейтинг.',
+    lib_note:'Основа отбора: «100 важнейших классических трактатов по ТКМ» (Китайская ассоциация ТКМ, 2007), список Юэ Мэйчжуна для аспирантов, а также признанные классики и современные учебники.',
+    lib_search_ph:'Поиск по названию, автору или ключевому слову…', lib_all:'Все', lib_count:'Показано книг: {n}', lib_none:'Совпадений нет. Попробуйте другой запрос или раздел.',
+    lib_cat1:'Медицинские классики', lib_cat2:'Холодовые поражения', lib_cat3:'Лихорадочные болезни', lib_cat4:'Материя-медика', lib_cat5:'Рецептуры', lib_cat6:'Диагностика',
+    lib_cat7:'Внутренние болезни', lib_cat8:'Женщины и дети', lib_cat9:'Акупунктура', lib_cat10:'Хирургия', lib_cat11:'Укрепление жизни', lib_cat12:'Клинические случаи',
+    lib_path1_t:'Начало · 1–2 недели', lib_path1:'《内经知要》→《中医基础理论》→《濒湖脉学》→《汤头歌诀》→《本草备要》',
+    lib_path2_t:'Классики · 1–3 месяца', lib_path2:'《素问》《灵枢》→《伤寒论》→《金匮要略》→《温病条辨》',
+    lib_path3_t:'Клиника · долгосрочно', lib_path3:'Выберите 2–3 книги по своему направлению: терапия / гинекология / педиатрия / акупунктура / хирургия и изучайте их глубоко',
+    lib_path4_t:'Глубина · постоянно', lib_path4:'《临证指南医案》《洄溪医案》《冷庐医话》 перечитываются вместе с классиками',
+    lib_principle:'Классики — наизусть, специальность — на практике, случаи — на размышление — десять книг, прочитанных глубоко за год, лучше ста, пробежанных по верхам.'
+  },
+  ja: {
+    nav_library:'典籍書架', f9:'半導体・集積回路 × 中医 · 診療機器と康養ハードウェアの自立的基盤',
+    lib_title:'典籍書架 · 華夏中医古典 100 選',
+    lib_desc:'学術的地位・臨床的価値・伝承への影響で編んだ読書路線です。ランキングではありません。',
+    lib_note:'選定基準：中華中医学会「中医必読百部名著」（華夏出版社 2007）を骨格とし、岳美中の全国中医研究生班必読書目を参考に、確立された古典と現代の標準教材を補いました。',
+    lib_search_ph:'書名・著者・キーワードで検索…', lib_all:'すべて', lib_count:'{n} 件表示', lib_none:'該当する典籍がありません。別の語や分類をお試しください。',
+    lib_cat1:'医経・基礎理論', lib_cat2:'傷寒・金匱', lib_cat3:'温病・疫病', lib_cat4:'本草・中药', lib_cat5:'方剤・方書', lib_cat6:'診法・弁証',
+    lib_cat7:'内科・雑病', lib_cat8:'婦人・小児', lib_cat9:'針灸・推拿', lib_cat10:'外科・傷科', lib_cat11:'養生・導引', lib_cat12:'医案・医話',
+    lib_path1_t:'入門層 · 1〜2週間', lib_path1:'《内经知要》→《中医基础理论》→《濒湖脉学》→《汤头歌诀》→《本草备要》',
+    lib_path2_t:'古典層 · 1〜3か月', lib_path2:'《素问》《灵枢》→《伤寒论》→《金匮要略》→《温病条辨》',
+    lib_path3_t:'臨床層 · 長期', lib_path3:'自分の方向に沿って内科・婦人・小児・針灸・外科から各自2〜3冊を選び、深く読む',
+    lib_path4_t:'昇華層 · 通年', lib_path4:'《临证指南医案》《洄溪医案》《冷庐医话》を古典と照らして繰り返し読む',
+    lib_principle:'古典は「暗記」、専門は「実践」、医案は「考察」——貪らず、一年に十冊を精読するほうが、百冊を眺めるより勝る。'
+  },
+  de: {
+    nav_library:'Klassische Bibliothek', f9:'Halbleiter × TCM · High-End-Fertigungsbasis für unabhängige Diagnosegeräte und Wellness-Hardware',
+    lib_title:'Klassische Bibliothek · 100 zentrale TCM-Werke',
+    lib_desc:'Ein Leseweg nach wissenschaftlichem Rang, klinischem Nutzen und Wirkung — keine Rangliste.',
+    lib_note:'Auswahlbasis: „100 unbedingt lesenswerte TCM-Klassiker" (Chinesische TCM-Gesellschaft, 2007), die Leseliste von Yue Meizhong für Graduierte sowie anerkannte Grundlagenwerke und moderne Standardlehrbücher.',
+    lib_search_ph:'Titel, Autor oder Stichwort suchen…', lib_all:'Alle', lib_count:'{n} Werke angezeigt', lib_none:'Keine Treffer. Versuchen Sie einen anderen Begriff oder eine andere Kategorie.',
+    lib_cat1:'Medizinische Klassiker', lib_cat2:'Kälte-Schäden', lib_cat3:'Wärmekrankheiten', lib_cat4:'Materia medica', lib_cat5:'Rezepturen', lib_cat6:'Diagnostik',
+    lib_cat7:'Innere Medizin', lib_cat8:'Frauen & Kinder', lib_cat9:'Akupunktur', lib_cat10:'Chirurgie', lib_cat11:'Lebenspflege', lib_cat12:'Fallberichte',
+    lib_path1_t:'Einstieg · 1–2 Wochen', lib_path1:'《内经知要》→《中医基础理论》→《濒湖脉学》→《汤头歌诀》→《本草备要》',
+    lib_path2_t:'Klassiker · 1–3 Monate', lib_path2:'《素问》《灵枢》→《伤寒论》→《金匮要略》→《温病条辨》',
+    lib_path3_t:'Klinik · langfristig', lib_path3:'Je nach Ausrichtung 2–3 Werke aus Innerer Medizin / Gynäkologie / Pädiatrie / Akupunktur / Chirurgie wählen und gründlich studieren',
+    lib_path4_t:'Vertiefung · dauerhaft', lib_path4:'《临证指南医案》《洄溪医案》《冷庐医话》 im Vergleich mit den Klassikern lesen',
+    lib_principle:'Klassiker auswendig lernen, Fachgebiete anwenden, Fälle bedenken — zehn gründlich gelesene Bücher im Jahr sind besser als hundert überflogene.'
+  }
+};
+
+const I18N = {
+  zh: {
+    brand:'亚洲中医 · 数字地球村', nav_vision:'愿景建设', nav_knowledge:'知识体系', nav_ai:'AI 培训', nav_roadmap:'完善路线', nav_village:'地球村',
+    hero_kicker:'亚洲中医 · 数字地球村计划', hero_title:'让中医智慧，成为地球村的共同语言',
+    hero_desc:'以典籍为根、以 AI 为翼，用十种语言与三套界面，把可信赖的中医知识带给世界。',
+    hero_cta1:'了解建设路径', hero_cta2:'进入 AI 培训',
+    v_title:'如何建设：三步走', v_desc:'从内容可信到全球可用，分步推进，不跳步、不空谈。',
+    v1_t:'夯实根基', v1_d:'典籍数字化、术语标准化、来源可溯源。',
+    v2_t:'完善内容', v2_d:'症状—证候—方药结构化，AI 辅助校验与人工审核并行。',
+    v3_t:'走向全球', v3_d:'十语版本、三套风格、在地合规与本地专家共审。',
+    k_title:'中医知识体系', k_desc:'六大知识模块，构成可学习、可检索、可解释的内容底座。',
+    k1:'阴阳五行 · 理解变化的结构', k2:'经络脏腑 · 建立整体观', k3:'四诊合参 · 望闻问切的信息整合',
+    k4:'辨证论治 · 从证候到治法', k5:'中药方剂 · 药性、配伍与禁忌', k6:'节气养生 · 顺时而养的知识日历',
+    a_title:'中医 AI 培训：把内容做得更可靠', a_desc:'培训不只是教提示词，而是建立一套可验证的内容生产闭环。',
+    a1:'数据层 · 权威典籍与专家语料，标注来源与版本', a2:'知识层 · 术语表、证候图谱与结构化问答库',
+    a3:'训练层 · 任务微调、情境演练与人类反馈对齐', a4:'评测与合规层 · 事实核查、风险分级、医疗免责声明',
+    r_title:'内容完善路线图', r_desc:'每一期都以可交付的内容资产为里程碑。',
+    r1:'一期 · 术语表与经典条文库上线', r2:'二期 · AI 培训课件与评测题库上线', r3:'三期 · 十语版本与多风格界面全球发布',
+    vill_title:'数字地球村', vill_desc:'一个界面，十种语言，三套美学风格，让不同文化的人都能自然进入。',
+    vill_lang:LANG_LIST, vill_style:'在右上角切换：水墨东方 / 青草村落 / 深空数智。',
+    style_ink:'水墨东方', style_village:'青草村落', style_cosmos:'深空数智',
+    eaco_title:'EACO · 地球最好币', eaco_pos:CANON_POS, eaco_supply:'总供应量 13.5 亿枚 · LP 10% 永久锁定',
+    eaco_four:CANON_FOUR, eaco_goals:CANON_GOALS, eaco_principle:CANON_PRINCIPLE,
+    ca_warn:'认准合约地址，谨防假币',
+    disclaimer:'本站内容仅供中医文化科普与学习，不构成医疗诊断、治疗建议或投资建议；请遵医嘱，加密资产波动剧烈，请自行核实合约地址与当地合规要求。',
+    footer_note:'© 2026 亚洲中医 · 数字地球村'
+  },
+  en: {
+    brand:'Asian TCM · Digital Global Village', nav_vision:'Vision & Build', nav_knowledge:'Knowledge', nav_ai:'AI Training', nav_roadmap:'Roadmap', nav_village:'Global Village',
+    hero_kicker:'Asian TCM · Digital Global Village Initiative',
+    hero_title:'Let TCM wisdom become a shared language of the global village',
+    hero_desc:'Rooted in classical texts, powered by AI — trustworthy TCM knowledge in ten languages and three visual styles.',
+    hero_cta1:'See the build path', hero_cta2:'Explore AI training',
+    v_title:'How we build: three steps', v_desc:'From trustworthy content to global access — steady, verifiable progress.',
+    v1_t:'1. Lay the foundation', v1_d:'Digitize classics, standardize terminology, trace every source.',
+    v2_t:'2. Complete the content', v2_d:'Structure symptom → pattern → formula, with AI assistance and expert review.',
+    v3_t:'3. Go global', v3_d:'Ten languages, three styles, local compliance and expert co-review.',
+    k_title:'TCM knowledge system', k_desc:'Six modules form a learnable, searchable, explainable content base.',
+    k1:'Yin–Yang & Five Phases · the structure of change', k2:'Meridians & organs · a holistic view',
+    k3:'Four diagnostics · observation, listening, inquiry and palpation', k4:'Pattern differentiation · from pattern to treatment',
+    k5:'Herbs & formulas · properties, compatibility, contraindications', k6:'Seasonal wellness · a calendar for living in rhythm',
+    a_title:'TCM AI training: making content more reliable', a_desc:'Training is more than prompts — it is a verifiable content loop.',
+    a1:'Data layer · authoritative texts and expert corpora with sources', a2:'Knowledge layer · glossaries, pattern graphs, structured Q&A',
+    a3:'Training layer · task tuning, scenario drills, human feedback', a4:'Evaluation & compliance · fact-checking, risk tiers, medical disclaimers',
+    r_title:'Content roadmap', r_desc:'Every phase ships a concrete content asset.',
+    r1:'Phase 1 · glossary and classical text library', r2:'Phase 2 · AI training courseware and assessment bank', r3:'Phase 3 · ten-language, multi-style global release',
+    vill_title:'Digital Global Village', vill_desc:'One interface, ten languages, three aesthetics — welcoming every culture.',
+    vill_lang:LANG_LIST, vill_style:'Switch at the top right: Ink Orient / Verdant Village / Cosmic Digital.',
+    style_ink:'Ink Orient', style_village:'Verdant Village', style_cosmos:'Cosmic Digital',
+    eaco_title:'EACO · Earth\'s Best Coin', eaco_pos:CANON_POS, eaco_supply:'Total supply 1.35 billion · LP 10% permanently locked',
+    eaco_four:CANON_FOUR, eaco_goals:CANON_GOALS, eaco_principle:CANON_PRINCIPLE,
+    ca_warn:'Verify the contract address. Beware of counterfeit tokens.',
+    disclaimer:'Content is for TCM culture education only — not medical diagnosis, treatment or investment advice. Consult a physician. Crypto assets are volatile; verify the contract address and local compliance yourself.',
+    footer_note:'© 2026 Asian TCM · Digital Global Village'
+  },
+  hi: {
+    brand:'एशियाई चीनी चिकित्सा · डिजिटल ग्लोबल विलेज', nav_vision:'दृष्टि एवं निर्माण', nav_knowledge:'ज्ञान प्रणाली', nav_ai:'AI प्रशिक्षण', nav_roadmap:'रोडमैप', nav_village:'ग्लोबल विलेज',
+    hero_kicker:'एशियाई चीनी चिकित्सा · डिजिटल ग्लोबल विलेज पहल',
+    hero_title:'चीनी चिकित्सा का ज्ञान बनें ग्लोबल विलेज की साझा भाषा',
+    hero_desc:'शास्त्रीय ग्रंथों की जड़ें, AI के पंख — दस भाषाओं और तीन शैलियों में विश्वसनीय ज्ञान।',
+    hero_cta1:'निर्माण मार्ग देखें', hero_cta2:'AI प्रशिक्षण देखें',
+    v_title:'निर्माण कैसे करें: तीन चरण', v_desc:'विश्वसनीय सामग्री से वैश्विक पहुँच तक — ठोस, सत्यापन योग्य कदम।',
+    v1_t:'1. आधार मज़बूत करें', v1_d:'ग्रंथों का डिजिटलीकरण, शब्दावली मानकीकरण, स्रोत की पहचान।',
+    v2_t:'2. सामग्री पूरी करें', v2_d:'लक्षण → संलक्षण → फ़ॉर्मूला संरचना, AI सहायता और विशेषज्ञ समीक्षा।',
+    v3_t:'3. वैश्विक पहुँच', v3_d:'दस भाषाएँ, तीन शैलियाँ, स्थानीय अनुपालन और विशेषज्ञ समीक्षा।',
+    k_title:'चीनी चिकित्सा ज्ञान प्रणाली', k_desc:'छह मॉड्यूल — सीखने, खोजने और समझाने योग्य सामग्री आधार।',
+    k1:'यिन-यांग एवं पंच तत्व · परिवर्तन की संरचना', k2:'मेरिडियन एवं अंग · समग्र दृष्टि',
+    k3:'चार निदान · दर्शन, श्रवण, पूछताछ और स्पर्श', k4:'संलक्षण भेद · संलक्षण से उपचार तक',
+    k5:'जड़ी-बूटी एवं फ़ॉर्मूला · गुण, संयोजन, प्रतिषेध', k6:'ऋतु स्वास्थ्य · प्रकृति के साथ जीने की कैलेंडर',
+    a_title:'TCM AI प्रशिक्षण: सामग्री को अधिक विश्वसनीय बनाना', a_desc:'प्रशिक्षण सिर्फ़ प्रॉम्प्ट नहीं — एक सत्यापन योग्य सामग्री चक्र है।',
+    a1:'डेटा स्तर · प्रामाणिक ग्रंथ और विशेषज्ञ सामग्री, स्रोत सहित', a2:'ज्ञान स्तर · शब्दकोश, संलक्षण ग्राफ, संरचित प्रश्नोत्तर',
+    a3:'प्रशिक्षण स्तर · कार्य ट्यूनिंग, परिदृश्य अभ्यास, मानव प्रतिक्रिया', a4:'मूल्यांकन एवं अनुपालन · तथ्य जाँच, जोखिम स्तर, चिकित्सा अस्वीकरण',
+    r_title:'सामग्री रोडमैप', r_desc:'हर चरण में एक ठोस सामग्री संपत्ति।',
+    r1:'चरण 1 · शब्दकोश और शास्त्रीय ग्रंथ पुस्तकालय', r2:'चरण 2 · AI प्रशिक्षण सामग्री और मूल्यांकन बैंक', r3:'चरण 3 · दस भाषा, बहु-शैली वैश्विक विमोचन',
+    vill_title:'डिजिटल ग्लोबल विलेज', vill_desc:'एक इंटरफ़ेस, दस भाषाएँ, तीन सौंदर्य शैलियाँ — हर संस्कृति का स्वागत।',
+    vill_lang:LANG_LIST, vill_style:'ऊपर दाएँ से बदलें: इंक ओरिएंट / हरित गाँव / कॉस्मिक डिजिटल।',
+    style_ink:'इंक ओरिएंट', style_village:'हरित गाँव', style_cosmos:'कॉस्मिक डिजिटल',
+    eaco_title:'EACO ·地球最好币', eaco_pos:CANON_POS, eaco_supply:'कुल आपूर्ति 1.35 अरब · LP 10% स्थायी रूप से लॉक',
+    eaco_four:CANON_FOUR, eaco_goals:CANON_GOALS, eaco_principle:CANON_PRINCIPLE,
+    ca_warn:'कॉन्ट्रैक्ट पता सत्यापित करें। नकली टोकन से सावधान रहें।',
+    disclaimer:'यह सामग्री केवल TCM संस्कृति शिक्षा के लिए है — न चिकित्सा निदान, न उपचार, न निवेश सलाह। चिकित्सक से परामर्श करें। क्रिप्टो अस्थिर है; कॉन्ट्रैक्ट और स्थानीय नियम स्वयं जाँचें।',
+    footer_note:'© 2026 एशियाई चीनी चिकित्सा · डिजिटल ग्लोबल विलेज'
+  },
+  ar: {
+    brand:'الطب الصيني الآسيوي · القرية الرقمية العالمية', nav_vision:'الرؤية والبناء', nav_knowledge:'نظام المعرفة', nav_ai:'تدريب الذكاء الاصطناعي', nav_roadmap:'خارطة التطوير', nav_village:'القرية العالمية',
+    hero_kicker:'مبادرة الطب الصيني الآسيوي · القرية الرقمية العالمية',
+    hero_title:'دع حكمة الطب الصيني تصبح لغةً مشتركة للقرية العالمية',
+    hero_desc:'جذورٌ في النصوص الكلاسيكية، وأجنحةٌ من الذكاء الاصطناعي — معرفة موثوقة بعشر لغات وثلاثة أنماط.',
+    hero_cta1:'اطّلع على مسار البناء', hero_cta2:'استكشف تدريب الذكاء الاصطناعي',
+    v_title:'كيف نبني: ثلاث خطوات', v_desc:'من محتوى موثوق إلى وصول عالمي — خطوات ثابتة قابلة للتحقق.',
+    v1_t:'١. ترسيخ الأساس', v1_d:'رقمنة النصوص، توحيد المصطلحات، توثيق المصادر.',
+    v2_t:'٢. استكمال المحتوى', v2_d:'هيكلة العَرَض ← النمط ← الوصفة، بمساعدة الذكاء الاصطناعي ومراجعة الخبراء.',
+    v3_t:'٣. الانطلاق عالميًا', v3_d:'عشر لغات، ثلاثة أنماط، امتثال محلي ومراجعة مشتركة مع الخبراء.',
+    k_title:'نظام معرفة الطب الصيني', k_desc:'ستة وحدات تشكل أساسًا قابلًا للتعلّم والبحث والشرح.',
+    k1:'يين-يانغ والعناصر الخمسة · بنية التغيّر', k2:'الخطوط الطولية والأعضاء · رؤية كلية',
+    k3:'التشخيصات الأربعة · دمج الملاحظة والسمع والسؤال واللمس', k4:'تمييز الأنماط · من النمط إلى العلاج',
+    k5:'الأعشاب والوصفات · الخصائص والتركيب والمحاذير', k6:'صحة الفصول · تقويم للحياة بإيقاع الطبيعة',
+    a_title:'تدريب الذكاء الاصطناعي للطب الصيني: محتوى أكثر موثوقية', a_desc:'التدريب ليس مجرد أوامر — بل دورة إنتاج محتوى قابلة للتحقق.',
+    a1:'طبقة البيانات · نصوص موثوقة ومدونات خبراء مع المصادر', a2:'طبقة المعرفة · معاجم وخريطة أنماط وبنك أسئلة منظّم',
+    a3:'طبقة التدريب · ضبط المهام، تمارين السيناريو، تغذية راجعة بشرية', a4:'التقييم والامتثال · تدقيق الحقائق، تصنيف المخاطر، إخلاء مسؤولية طبي',
+    r_title:'خارطة تطوير المحتوى', r_desc:'كل مرحلة تُسلّم أصلًا ملموسًا من المحتوى.',
+    r1:'المرحلة ١ · معجم النصوص ومكتبة النصوص الكلاسيكية', r2:'المرحلة ٢ · مواد التدريب وبنك التقييم', r3:'المرحلة ٣ · إطلاق عالمي بعشر لغات وعدة أنماط',
+    vill_title:'القرية الرقمية العالمية', vill_desc:'واجهة واحدة، عشر لغات، ثلاثة أنماط جمالية — ترحب بكل ثقافة.',
+    vill_lang:LANG_LIST, vill_style:'بدّل من أعلى اليمين: الشرق الحبري / القرية الخضراء / الرقمية الكونية.',
+    style_ink:'الشرق الحبري', style_village:'القرية الخضراء', style_cosmos:'الرقمية الكونية',
+    eaco_title:'EACO ·地球最好币', eaco_pos:CANON_POS, eaco_supply:'إجمالي المعروض 1.35 مليار · السيولة مقفلة 10% بشكل دائم',
+    eaco_four:CANON_FOUR, eaco_goals:CANON_GOALS, eaco_principle:CANON_PRINCIPLE,
+    ca_warn:'تحقق من عنوان العقد. احذر من الرموز المقلدة.',
+    disclaimer:'المحتوى للتثقيف حول الطب الصيني فقط — ليس تشخيصًا أو علاجًا أو نصيحة استثمارية. استشر الطبيب. الأصول المشفرة متقلبة؛ تحقق من العقد واللوائح المحلية بنفسك.',
+    footer_note:'© 2026 الطب الصيني الآسيوي · القرية الرقمية العالمية'
+  },
+  pt: {
+    brand:'TCM Asiático · Vila Global Digital', nav_vision:'Visão e construção', nav_knowledge:'Sistema de conhecimento', nav_ai:'Treinamento em IA', nav_roadmap:'Roteiro', nav_village:'Vila Global',
+    hero_kicker:'Iniciativa TCM Asiático · Vila Global Digital',
+    hero_title:'Que a sabedoria da MTC se torne uma língua comum da vila global',
+    hero_desc:'Raízes nos clássicos, asas na IA — conhecimento confiável em dez idiomas e três estilos.',
+    hero_cta1:'Ver o caminho de construção', hero_cta2:'Explorar o treinamento em IA',
+    v_title:'Como construímos: três etapas', v_desc:'Do conteúdo confiável ao acesso global — passos sólidos e verificáveis.',
+    v1_t:'1. Firmar as bases', v1_d:'Digitalizar clássicos, padronizar termos, rastrear fontes.',
+    v2_t:'2. Completar o conteúdo', v2_d:'Estruturar sintoma → padrão → fórmula, com IA e revisão de especialistas.',
+    v3_t:'3. Ir ao mundo', v3_d:'Dez idiomas, três estilos, conformidade local e revisão conjunta.',
+    k_title:'Sistema de conhecimento da MTC', k_desc:'Seis módulos formam uma base aprendível, pesquisável e explicável.',
+    k1:'Yin-Yang e Cinco Elementos · a estrutura da mudança', k2:'Meridianos e órgãos · uma visão holística',
+    k3:'Quatro diagnósticos · observação, audição, perguntas e palpação', k4:'Diferenciação de padrões · do padrão ao tratamento',
+    k5:'Ervas e fórmulas · propriedades, combinações, contraindicações', k6:'Saúde sazonal · um calendário para viver em ritmo',
+    a_title:'Treinamento em IA para MTC: conteúdo mais confiável', a_desc:'Treinar é mais que prompts — é um ciclo verificável de produção.',
+    a1:'Camada de dados · textos autorizados e corpus de especialistas com fontes', a2:'Camada de conhecimento · glossários, grafo de padrões, perguntas estruturadas',
+    a3:'Camada de treino · ajuste de tarefas, simulações, feedback humano', a4:'Avaliação e conformidade · checagem de fatos, níveis de risco, avisos médicos',
+    r_title:'Roteiro de conteúdo', r_desc:'Cada fase entrega um ativo concreto.',
+    r1:'Fase 1 · glossário e biblioteca de textos clássicos', r2:'Fase 2 · material didático e banco de avaliação', r3:'Fase 3 · lançamento global em dez idiomas e vários estilos',
+    vill_title:'Vila Global Digital', vill_desc:'Uma interface, dez idiomas, três estéticas — acolhendo cada cultura.',
+    vill_lang:LANG_LIST, vill_style:'Altere no topo à direita: Oriente Tinta / Vila Verde / Digital Cósmico.',
+    style_ink:'Oriente Tinta', style_village:'Vila Verde', style_cosmos:'Digital Cósmico',
+    eaco_title:'EACO ·地球最好币', eaco_pos:CANON_POS, eaco_supply:'Oferta total 1,35 bilhão · LP 10% bloqueado permanentemente',
+    eaco_four:CANON_FOUR, eaco_goals:CANON_GOALS, eaco_principle:CANON_PRINCIPLE,
+    ca_warn:'Verifique o endereço do contrato. Cuidado com tokens falsos.',
+    disclaimer:'Conteúdo apenas para educação em MTC — não é diagnóstico, tratamento nem conselho de investimento. Consulte um médico. Criptoativos são voláteis; verifique o contrato e a regulação local.',
+    footer_note:'© 2026 TCM Asiático · Vila Global Digital'
+  },
+  es: {
+    brand:'MTC Asiática · Aldea Global Digital', nav_vision:'Visión y construcción', nav_knowledge:'Sistema de conocimiento', nav_ai:'Formación en IA', nav_roadmap:'Hoja de ruta', nav_village:'Aldea Global',
+    hero_kicker:'Iniciativa MTC Asiática · Aldea Global Digital',
+    hero_title:'Que la sabiduría de la MTC se convierta en lengua común de la aldea global',
+    hero_desc:'Raíces en los clásicos, alas de IA — conocimiento fiable en diez idiomas y tres estilos.',
+    hero_cta1:'Ver la ruta de construcción', hero_cta2:'Explorar la formación en IA',
+    v_title:'Cómo construimos: tres pasos', v_desc:'De un contenido fiable al acceso global — pasos firmes y verificables.',
+    v1_t:'1. Sentar las bases', v1_d:'Digitalizar clásicos, estandarizar términos, rastrear fuentes.',
+    v2_t:'2. Completar el contenido', v2_d:'Estructurar síntoma → patrón → fórmula, con IA y revisión de expertos.',
+    v3_t:'3. Llegar al mundo', v3_d:'Diez idiomas, tres estilos, cumplimiento local y revisión conjunta.',
+    k_title:'Sistema de conocimiento de MTC', k_desc:'Seis módulos forman una base aprendible, consultable y explicable.',
+    k1:'Yin-Yang y Cinco Elementos · la estructura del cambio', k2:'Meridianos y órganos · una visión holística',
+    k3:'Cuatro diagnósticos · observación, audición, interrogatorio y palpación', k4:'Diferenciación de patrones · del patrón al tratamiento',
+    k5:'Hierbas y fórmulas · propiedades, combinaciones, contraindicaciones', k6:'Salud estacional · un calendario para vivir en ritmo',
+    a_title:'Formación en IA para MTC: contenido más fiable', a_desc:'Formar no es solo dar instrucciones — es un ciclo verificable.',
+    a1:'Capa de datos · textos autorizados y corpus experto con fuentes', a2:'Capa de conocimiento · glosarios, grafo de patrones, preguntas estructuradas',
+    a3:'Capa de entrenamiento · ajuste por tareas, simulaciones, feedback humano', a4:'Evaluación y cumplimiento · verificación, niveles de riesgo, avisos médicos',
+    r_title:'Hoja de ruta del contenido', r_desc:'Cada fase entrega un activo concreto.',
+    r1:'Fase 1 · glosario y biblioteca de clásicos', r2:'Fase 2 · material formativo y banco de evaluación', r3:'Fase 3 · lanzamiento global en diez idiomas y varios estilos',
+    vill_title:'Aldea Global Digital', vill_desc:'Una interfaz, diez idiomas, tres estéticas — dando la bienvenida a cada cultura.',
+    vill_lang:LANG_LIST, vill_style:'Cambia arriba a la derecha: Oriente Tinta / Aldea Verde / Digital Cósmico.',
+    style_ink:'Oriente Tinta', style_village:'Aldea Verde', style_cosmos:'Digital Cósmico',
+    eaco_title:'EACO ·地球最好币', eaco_pos:CANON_POS, eaco_supply:'Suministro total 1.350 millones · LP 10% bloqueado permanentemente',
+    eaco_four:CANON_FOUR, eaco_goals:CANON_GOALS, eaco_principle:CANON_PRINCIPLE,
+    ca_warn:'Verifica la dirección del contrato. Cuidado con tokens falsos.',
+    disclaimer:'Contenido solo para educación en MTC — no es diagnóstico, tratamiento ni consejo de inversión. Consulta a un médico. Los criptoactivos son volátiles; verifica el contrato y la normativa local.',
+    footer_note:'© 2026 MTC Asiática · Aldea Global Digital'
+  },
+  fr: {
+    brand:'MTC asiatique · Village global numérique', nav_vision:'Vision et construction', nav_knowledge:'Système de connaissances', nav_ai:'Formation IA', nav_roadmap:'Feuille de route', nav_village:'Village global',
+    hero_kicker:'Initiative MTC asiatique · Village global numérique',
+    hero_title:'Que la sagesse de la MTC devienne une langue commune du village global',
+    hero_desc:'Racines dans les classiques, ailes de l’IA — des connaissances fiables en dix langues et trois styles.',
+    hero_cta1:'Voir la démarche', hero_cta2:'Découvrir la formation IA',
+    v_title:'Comment construire : trois étapes', v_desc:'D’un contenu fiable à un accès mondial — des étapes solides et vérifiables.',
+    v1_t:'1. Poser les fondations', v1_d:'Numériser les classiques, normaliser les termes, tracer les sources.',
+    v2_t:'2. Compléter le contenu', v2_d:'Structurer symptôme → tableau → formule, avec l’IA et une revue d’experts.',
+    v3_t:'3. Aller dans le monde', v3_d:'Dix langues, trois styles, conformité locale et relecture conjointe.',
+    k_title:'Système de connaissances de la MTC', k_desc:'Six modules forment une base apprenable, consultable et explicable.',
+    k1:'Yin-Yang et Cinq Éléments · la structure du changement', k2:'Méridiens et organes · une vision globale',
+    k3:'Quatre diagnostics · observation, audition, interrogation et palpation', k4:'Différenciation des tableaux · du tableau au traitement',
+    k5:'Herbes et formules · propriétés, associations, contre-indications', k6:'Santé saisonnière · un calendrier pour vivre en rythme',
+    a_title:'Formation IA en MTC : un contenu plus fiable', a_desc:'Former ne se limite pas aux consignes — c’est une boucle vérifiable.',
+    a1:'Couche données · textes de référence et corpus d’experts sourcés', a2:'Couche connaissances · glossaires, graphe des tableaux, Q&A structurées',
+    a3:'Couche entraînement · réglage par tâche, simulations, retour humain', a4:'Évaluation et conformité · vérification, niveaux de risque, avertissements médicaux',
+    r_title:'Feuille de route du contenu', r_desc:'Chaque phase livre un actif concret.',
+    r1:'Phase 1 · glossaire et bibliothèque des classiques', r2:'Phase 2 · supports de formation et banque d’évaluation', r3:'Phase 3 · lancement mondial en dix langues et plusieurs styles',
+    vill_title:'Village global numérique', vill_desc:'Une interface, dix langues, trois esthétiques — bienvenue à chaque culture.',
+    vill_lang:LANG_LIST, vill_style:'Changez en haut à droite : Orient Encre / Village Vert / Numérique Cosmique.',
+    style_ink:'Orient Encre', style_village:'Village Vert', style_cosmos:'Numérique Cosmique',
+    eaco_title:'EACO ·地球最好币', eaco_pos:CANON_POS, eaco_supply:'Offre totale 1,35 milliard · LP 10 % bloqué à vie',
+    eaco_four:CANON_FOUR, eaco_goals:CANON_GOALS, eaco_principle:CANON_PRINCIPLE,
+    ca_warn:'Vérifiez l’adresse du contrat. Méfiez-vous des jetons contrefaits.',
+    disclaimer:'Contenu réservé à l’éducation culturelle en MTC — ni diagnostic, ni traitement, ni conseil en investissement. Consultez un médecin. Les cryptoactifs sont volatils ; vérifiez le contrat et la réglementation locale.',
+    footer_note:'© 2026 MTC asiatique · Village global numérique'
+  },
+  ru: {
+    brand:'Азиатская ТКМ · Цифровая глобальная деревня', nav_vision:'Видение и развитие', nav_knowledge:'Система знаний', nav_ai:'Обучение ИИ', nav_roadmap:'Дорожная карта', nav_village:'Глобальная деревня',
+    hero_kicker:'Инициатива азиатской ТКМ · Цифровая глобальная деревня',
+    hero_title:'Пусть мудрость ТКМ станет общим языком глобальной деревни',
+    hero_desc:'Корни в классике, крылья ИИ — достоверные знания на десяти языках в трёх стилях.',
+    hero_cta1:'Путь развития', hero_cta2:'Обучение ИИ',
+    v_title:'Как мы строим: три шага', v_desc:'От достоверного контента к глобальному доступу — твёрдые, проверяемые шаги.',
+    v1_t:'1. Укрепить основу', v1_d:'Оцифровка классиков, стандартизация терминов, проверяемые источники.',
+    v2_t:'2. Завершить контент', v2_d:'Структура симптом → синдром → рецепт, с ИИ и экспертной проверкой.',
+    v3_t:'3. Выйти в мир', v3_d:'Десять языков, три стиля, местное законодательство и совместная экспертиза.',
+    k_title:'Система знаний ТКМ', k_desc:'Шесть модулей образуют основу, которую можно изучать, искать и объяснять.',
+    k1:'Инь-Ян и Пять элементов · структура изменений', k2:'Меридианы и органы · целостный взгляд',
+    k3:'Четыре диагностики · осмотр, слух, опрос и пальпация', k4:'Различение синдромов · от синдрома к лечению',
+    k5:'Травы и рецептуры · свойства, сочетания, противопоказания', k6:'Сезонное здоровье · календарь жизни в ритме природы',
+    a_title:'Обучение ИИ в ТКМ: более надёжный контент', a_desc:'Обучение — это не только промпты, а проверяемый цикл создания контента.',
+    a1:'Уровень данных · авторитетные тексты и экспертные корпуса с источниками', a2:'Уровень знаний · глоссарии, граф синдромов, структурированные вопросы',
+    a3:'Уровень обучения · настройка под задачи, сценарии, обратная связь людей', a4:'Оценка и соответствие · проверка фактов, уровни риска, медицинские дисклеймеры',
+    r_title:'Дорожная карта контента', r_desc:'Каждый этап выпускает конкретный контент-актив.',
+    r1:'Этап 1 · глоссарий и библиотека классиков', r2:'Этап 2 · учебные материалы и банк заданий', r3:'Этап 3 · глобальный запуск на десяти языках в нескольких стилях',
+    vill_title:'Цифровая глобальная деревня', vill_desc:'Один интерфейс, десять языков, три эстетики — знание доступно каждой культуре.',
+    vill_lang:LANG_LIST, vill_style:'Переключатель сверху справа: Восточная тушь / Зелёная деревня / Космический цифровой.',
+    style_ink:'Восточная тушь', style_village:'Зелёная деревня', style_cosmos:'Космический цифровой',
+    eaco_title:'EACO ·地球最好币', eaco_pos:CANON_POS, eaco_supply:'Общий объём 1,35 млрд · LP 10% заблокирован навсегда',
+    eaco_four:CANON_FOUR, eaco_goals:CANON_GOALS, eaco_principle:CANON_PRINCIPLE,
+    ca_warn:'Проверьте адрес контракта. Остерегайтесь поддельных токенов.',
+    disclaimer:'Материал только для культурно-образовательных целей — не диагноз, не лечение и не инвестиционная рекомендация. Обратитесь к врачу. Криптоактивы волатильны; проверьте контракт и местные правила.',
+    footer_note:'© 2026 Азиатская ТКМ · Цифровая глобальная деревня'
+  },
+  ja: {
+    brand:'アジア中医 · デジタル地球村', nav_vision:'ビジョンと建設', nav_knowledge:'知識体系', nav_ai:'AI研修', nav_roadmap:'完善ロードマップ', nav_village:'地球村',
+    hero_kicker:'アジア中医 · デジタル地球村構想',
+    hero_title:'中医の知恵を、地球村の共通言語へ',
+    hero_desc:'古典を根基に、AIを翼に。十の言語と三つのデザインで、信頼できる中医知識を世界へ。',
+    hero_cta1:'建設の道筋を見る', hero_cta2:'AI研修を見る',
+    v_title:'建設の進め方：三つのステップ', v_desc:'信頼できるコンテンツから世界展開へ。着実に、検証可能な一歩を。',
+    v1_t:'① 基盤を固める', v1_d:'古典のデジタル化、用語の標準化、出典の明示。',
+    v2_t:'② コンテンツを完善', v2_d:'症状→証候→方剤を構造化し、AI支援と専門家レビューを並走。',
+    v3_t:'③ 世界へ広げる', v3_d:'十言語・三様式・現地法令順守と専門家による共同審査。',
+    k_title:'中医知識体系', k_desc:'六つのモジュールが、学べる・探せる・説明できる基盤をつくります。',
+    k1:'陰陽五行 · 変化の構造を理解する', k2:'経絡蔵府 · 全体観を立てる',
+    k3:'四診合参 · 望聞問切の情報を統合', k4:'弁証論治 · 証候から治法へ',
+    k5:'中薬方剤 · 薬性・配伍・禁忌', k6:'節気养生 · 時を順う知識カレンダー',
+    a_title:'中医AI研修：コンテンツをもっと信頼できるものに', a_desc:'研修はプロンプト指導ではなく、検証可能な制作サイクルです。',
+    a1:'データ層 · 権威ある古典と専門家コーパス、出典付き', a2:'知識層 · 用語集・証候グラフ・構造化Q&A',
+    a3:'訓練層 · タスク調整・シナリオ演習・人間フィードバック', a4:'評価とコンプライアンス層 · 事実確認・リスク分類・医療免責',
+    r_title:'コンテンツ完善ロードマップ', r_desc:'各期で具体的なコンテンツ資産を公開します。',
+    r1:'第1期 · 用語集と古典条文ライブラリ', r2:'第2期 · AI研修教材と評価問題バンク', r3:'第3期 · 十言語・複数様式のグローバル公開',
+    vill_title:'デジタル地球村', vill_desc:'一つの画面、十の言語、三つの美意識。どの文化にも開かれた入口です。',
+    vill_lang:LANG_LIST, vill_style:'右上で切替：墨の東洋 / 緑の村 / コズミック・デジタル。',
+    style_ink:'墨の東洋', style_village:'緑の村', style_cosmos:'コズミック・デジタル',
+    eaco_title:'EACO ·地球最好币', eaco_pos:CANON_POS, eaco_supply:'総供給量 13.5億枚 · LP 10% 永久ロック',
+    eaco_four:CANON_FOUR, eaco_goals:CANON_GOALS, eaco_principle:CANON_PRINCIPLE,
+    ca_warn:'コントラクトアドレスを確認し、偽トークンにご注意ください。',
+    disclaimer:'本サイトは中医文化の学習用であり、診断・治療・投資助言ではありません。医師にご相談ください。暗号資産は価格変動が激しいため、アドレスと現地規制をご自身で確認してください。',
+    footer_note:'© 2026 アジア中医 · デジタル地球村'
+  },
+  de: {
+    brand:'Asiatische TCM · Digitales Global Village', nav_vision:'Vision & Aufbau', nav_knowledge:'Wissenssystem', nav_ai:'KI-Training', nav_roadmap:'Fahrplan', nav_village:'Global Village',
+    hero_kicker:'Initiative asiatische TCM · Digitales Global Village',
+    hero_title:'Die Weisheit der TCM wird zur gemeinsamen Sprache des Global Village',
+    hero_desc:'Wurzeln in den Klassikern, Flügel aus KI — verlässliches Wissen in zehn Sprachen und drei Stilen.',
+    hero_cta1:'Aufbaupfad ansehen', hero_cta2:'KI-Training entdecken',
+    v_title:'Wie wir bauen: drei Schritte', v_desc:'Von verlässlichem Inhalt zum globalen Zugang — solide, überprüfbare Schritte.',
+    v1_t:'1. Fundament festigen', v1_d:'Klassiker digitalisieren, Begriffe standardisieren, Quellen nachvollziehbar machen.',
+    v2_t:'2. Inhalte vervollständigen', v2_d:'Symptom → Muster → Rezept strukturieren, mit KI und Expertenprüfung.',
+    v3_t:'3. Global gehen', v3_d:'Zehn Sprachen, drei Stile, lokale Compliance und gemeinsame Expertenprüfung.',
+    k_title:'TCM-Wissenssystem', k_desc:'Sechs Module bilden eine lernbare, durchsuchbare und erklärbare Grundlage.',
+    k1:'Yin-Yang und Fünf Elemente · die Struktur der Veränderung', k2:'Meridiane und Organe · ein ganzheitlicher Blick',
+    k3:'Vier Diagnosen · Beobachtung, Hören, Befragung, Tasten', k4:'Musterdifferenzierung · vom Muster zur Behandlung',
+    k5:'Kräuter und Rezepte · Eigenschaften, Kombinationen, Gegenanzeigen', k6:'Saisonale Gesundheit · ein Kalender für rhythmische Lebensführung',
+    a_title:'TCM-KI-Training: Inhalte verlässlicher machen', a_desc:'Training ist mehr als Prompts — es ist ein überprüfbarer Produktionszyklus.',
+    a1:'Datenebene · autoritative Texte und Expertenkorpus mit Quellen', a2:'Wissensebene · Glossare, Muster-Graph, strukturierte Fragen',
+    a3:'Trainingsebene · Aufgaben-Feinabstimmung, Szenarien, menschliches Feedback', a4:'Prüfung & Compliance · Faktencheck, Risikostufen, medizinische Hinweise',
+    r_title:'Fahrplan für Inhalte', r_desc:'Jede Phase liefert ein konkretes Inhaltsprodukt.',
+    r1:'Phase 1 · Glossar und Bibliothek klassischer Texte', r2:'Phase 2 · Trainingsmaterial und Prüfungsbank', r3:'Phase 3 · globaler Start in zehn Sprachen und mehreren Stilen',
+    vill_title:'Digitales Global Village', vill_desc:'Eine Oberfläche, zehn Sprachen, drei Ästhetiken — willkommen für jede Kultur.',
+    vill_lang:LANG_LIST, vill_style:'Oben rechts wechseln: Tinten-Orient / Grünes Dorf / Kosmisch-Digital.',
+    style_ink:'Tinten-Orient', style_village:'Grünes Dorf', style_cosmos:'Kosmisch-Digital',
+    eaco_title:'EACO ·地球最好币', eaco_pos:CANON_POS, eaco_supply:'Gesamtangebot 1,35 Mrd. · LP 10 % dauerhaft gesperrt',
+    eaco_four:CANON_FOUR, eaco_goals:CANON_GOALS, eaco_principle:CANON_PRINCIPLE,
+    ca_warn:'Vertragsadresse prüfen. Vorsicht vor gefälschten Token.',
+    disclaimer:'Inhalte nur zur TCM-Bildung — keine Diagnose, Behandlung oder Anlageberatung. Bitte ärztlichen Rat einholen. Kryptowerte sind volatil; Adresse und lokale Regeln selbst prüfen.',
+    footer_note:'© 2026 Asiatische TCM · Digitales Global Village'
+  }
+};
+
+const BOOKS = [
+  {n:1,t:'黄帝内经·素问',e:'Huangdi Neijing · Suwen (Plain Questions)',a:'佚名 / 战国—西汉',ae:'Anonymous · Warring States–Western Han',d:'中医理论总源头，讲生理病理、诊疗原则与"治未病"',de:'The root of TCM theory: physiology, pathology, diagnosis and preventive care.',c:0},
+  {n:2,t:'黄帝内经·灵枢',e:'Huangdi Neijing · Lingshu (Spiritual Pivot)',a:'佚名 / 战国—西汉',ae:'Anonymous · Warring States–Western Han',d:'与《素问》为姊妹篇，重脏腑解剖、经络腧穴与针法',de:'Companion to the Suwen: organs, meridians, acupoints and needling.',c:0},
+  {n:3,t:'黄帝内经太素',e:'Huangdi Neijing Taisu',a:'隋·杨上善',ae:'Yang Shangshan · Sui',d:'现存最早《内经》分类整理本，保留古注面貌',de:'Earliest categorized edition of the Inner Canon, preserving ancient annotations.',c:0},
+  {n:4,t:'难经',e:'Nan Jing (Classic of Difficult Issues)',a:'托名扁鹊 / 战国',ae:'Attributed to Bian Que · Warring States',d:'以问答体补《内经》之未备，独脉动气与命门学说源头',de:'Question-and-answer supplement to the Inner Canon; source of pulse and mingmen theories.',c:0},
+  {n:5,t:'类经',e:'Lei Jing (Classified Canon)',a:'明·张介宾',ae:'Zhang Jiebin · Ming',d:'分类重编《内经》，注释精审，便于系统研读',de:'Reclassified Inner Canon with careful annotations for systematic study.',c:0},
+  {n:6,t:'内经知要',e:'Neijing Zhiyao (Essentials of the Inner Canon)',a:'明·李中梓',ae:'Li Zhongzi · Ming',d:'撮《内经》精要，最适合入门者诵读',de:'Concise excerpts from the Inner Canon, ideal for beginners.',c:0},
+  {n:7,t:'素问玄机原病式',e:'Suwen Xuanji Yuanbingshi',a:'金·刘完素',ae:'Liu Wansu · Jin',d:'寒凉派奠基作，主"六气皆从火化"',de:'Foundation of the cooling school: the six qi all transform into fire.',c:0},
+  {n:8,t:'格致余论',e:'Gezhi Yulun',a:'元·朱丹溪',ae:'Zhu Danxi · Yuan',d:'滋阴派代表作，倡"阳常有余，阴常不足"',de:'Yin-nourishing school: yang is often in excess, yin often deficient.',c:0},
+  {n:9,t:'医贯',e:'Yi Guan (Key to Medicine)',a:'明·赵献可',ae:'Zhao Xianke · Ming',d:'命门学说集大成，温补一派重要著作',de:'Culmination of mingmen doctrine; a key work of the tonifying school.',c:0},
+  {n:10,t:'中医基础理论',e:'Fundamentals of TCM',a:'现代·印会河等',ae:'Yin Huihe et al. · Modern',d:'现代教材，把传统理论转成规范化学科语言',de:'Standard textbook translating traditional theory into academic language.',c:0},
+  {n:11,t:'伤寒论',e:'Shang Han Lun (Treatise on Cold Damage)',a:'东汉·张仲景',ae:'Zhang Zhongjing · Eastern Han',d:'辨证论治体系确立之作，六经辨证与经方源头',de:'Establishes syndrome differentiation; source of six-meridian theory and classical formulas.',c:1},
+  {n:12,t:'金匮要略',e:'Jin Gui Yao Lue (Golden Cabinet Prescriptions)',a:'东汉·张仲景',ae:'Zhang Zhongjing · Eastern Han',d:'杂病辨证论治典范，脏腑经络辨证奠基',de:'Model for miscellaneous diseases; foundation of organ and meridian differentiation.',c:1},
+  {n:13,t:'注解伤寒论',e:'Annotated Shang Han Lun',a:'金·成无己',ae:'Cheng Wuiji · Jin',d:'现存最早全面注释《伤寒论》的著作',de:'Earliest comprehensive annotation of the Treatise on Cold Damage.',c:1},
+  {n:14,t:'伤寒明理论',e:'Shang Han Ming Li Lun',a:'金·成无己',ae:'Cheng Wuiji · Jin',d:'辨析伤寒主要症状与方义，简明实用',de:'Clear analysis of key symptoms and formula rationale.',c:1},
+  {n:15,t:'伤寒类证活人书',e:'Shang Han Lei Zheng Huo Ren Shu',a:'宋·朱肱',ae:'Zhu Gong · Song',d:'宋代伤寒学代表，推动经方普及',de:'Representative Song work that popularized classical formulas.',c:1},
+  {n:16,t:'阴证略例',e:'Yin Zheng Lue Li',a:'元·王好古',ae:'Wang Haogu · Yuan',d:'专论阴证，补伤寒辨治之偏',de:'Focused on yin patterns, filling a gap in cold-damage care.',c:1},
+  {n:17,t:'此事难知',e:'Ci Shi Nan Zhi',a:'元·王好古',ae:'Wang Haogu · Yuan',d:'融会伤寒与内伤，临证心得凝练',de:'Blends cold damage and internal injury with concise clinical insights.',c:1},
+  {n:18,t:'伤寒来苏集',e:'Shang Han Lai Su Ji',a:'清·柯琴',ae:'Ke Qin · Qing',d:'以方证归类重释伤寒，影响经方派深远',de:'Reinterprets cold damage by formula patterns; deeply influential.',c:1},
+  {n:19,t:'伤寒贯珠集',e:'Shang Han Guan Zhu Ji',a:'清·尤在泾',ae:'You Zaijing · Qing',d:'按六经分篇串讲，条理清晰',de:'Clear, linked exposition organized by the six meridians.',c:1},
+  {n:20,t:'金匮要略心典',e:'Jin Gui Yao Lue Xin Dian',a:'清·尤在泾',ae:'You Zaijing · Qing',d:'《金匮》注释中的公认善本',de:'An acclaimed annotated edition of the Golden Cabinet.',c:1},
+  {n:21,t:'温疫论',e:'Wen Yi Lun (Treatise on Pestilent Fever)',a:'明末·吴有性',ae:'Wu Youxing · late Ming',d:'中医传染病学里程碑，创"戾气"说',de:'Milestone in infectious disease; theory of pestilent qi.',c:2},
+  {n:22,t:'温热论',e:'Wen Re Lun (Treatise on Warm-Heat)',a:'清·叶桂',ae:'Ye Gui · Qing',d:'温病学奠基作，创卫气营血辨证',de:'Foundational warm-disease work; defensive-qi-ying-blood differentiation.',c:2},
+  {n:23,t:'湿热条辨',e:'Shi Re Tiao Bian',a:'清·薛雪',ae:'Xue Xue · Qing',d:'专论湿热病机与治法',de:'Damp-heat pathology and its treatment.',c:2},
+  {n:24,t:'温病条辨',e:'Wen Bing Tiao Bian',a:'清·吴瑭',ae:'Wu Tang · Qing',d:'创三焦辨证，温病体系集大成',de:'Triple-burner differentiation; culmination of warm-disease theory.',c:2},
+  {n:25,t:'温热经纬',e:'Wen Re Jing Wei',a:'清·王士雄',ae:'Wang Shixiong · Qing',d:'汇编温病诸家，以《内经》《伤寒》为经',de:'Compiles warm-disease masters, anchored in the Inner Canon and Shang Han Lun.',c:2},
+  {n:26,t:'广温疫论',e:'Guang Wen Yi Lun',a:'清·戴天章',ae:'Dai Tianzhang · Qing',d:'辨析瘟疫与伤寒，辨治更细',de:'Distinguishes pestilence from cold damage in finer detail.',c:2},
+  {n:27,t:'疫疹一得',e:'Yi Zhen Yi De',a:'清·余霖',ae:'Yu Lin · Qing',d:'专论疫疹，重用石膏的独到的经验',de:'Pestilent rashes and the distinctive use of gypsum.',c:2},
+  {n:28,t:'伤寒瘟疫条辨',e:'Shang Han Wen Yi Tiao Bian',a:'清·杨栗山',ae:'Yang Lishan · Qing',d:'伤寒与温疫辨治分途的重要著作',de:'An important work separating cold damage from pestilent fever.',c:2},
+  {n:29,t:'通俗伤寒论',e:'Tong Su Shang Han Lun',a:'清·俞根初',ae:'Yu Genchu · Qing',d:'绍派伤寒代表作，切合南方临床',de:'Shaoxing-school cold-damage work, suited to southern practice.',c:2},
+  {n:30,t:'时病论',e:'Shi Bing Lun',a:'清·雷丰',ae:'Lei Feng · Qing',d:'按四时病证分类，季节性辨治实用手册',de:'Seasonal disorders classified by the four seasons.',c:2},
+  {n:31,t:'神农本草经',e:'Shennong Bencao Jing (Divine Farmer’s Materia Medica)',a:'佚名 / 东汉（托名神农）',ae:'Anonymous · Eastern Han',d:'现存最早药物学典籍，载药 365 种，分上中下三品',de:'Earliest materia medica; 365 drugs in three grades.',c:3},
+  {n:32,t:'本草经集注',e:'Bencao Jing Jizhu',a:'南朝梁·陶弘景',ae:'Tao Hongjing · Liang',d:'首次按自然属性分类药物，整合《本经》与《别录》',de:'First classification of drugs by natural properties.',c:3},
+  {n:33,t:'新修本草',e:'Xin Xiu Bencao (Newly Revised Materia Medica)',a:'唐·苏敬等',ae:'Su Jing et al. · Tang',d:'世界上第一部由国家颁布的药典',de:'The world’s first state-issued pharmacopoeia.',c:3},
+  {n:34,t:'本草纲目',e:'Ben Cao Gang Mu (Compendium of Materia Medica)',a:'明·李时珍',ae:'Li Shizhen · Ming',d:'52 卷药物学巨著，列入《世界记忆名录》',de:'A 52-volume masterpiece inscribed in the Memory of the World Register.',c:3},
+  {n:35,t:'本草纲目拾遗',e:'Bencao Gang Mu Shi Yi',a:'清·赵学敏',ae:'Zhao Xuemin · Qing',d:'补《纲目》之缺，新增大量民间与外来药物',de:'Supplements the Compendium with folk and foreign drugs.',c:3},
+  {n:36,t:'本草备要',e:'Bencao Bei Yao',a:'清·汪昂',ae:'Wang Ang · Qing',d:'精简实用的药性入门书，流传极广',de:'A concise, widely read introduction to medicinal properties.',c:3},
+  {n:37,t:'本经逢原',e:'Ben Jing Feng Yuan',a:'清·张璐',ae:'Zhang Lu · Qing',d:'以《本经》为本，阐发药性临床运用',de:'Clinical application of the Divine Farmer’s classic.',c:3},
+  {n:38,t:'本草思辨录',e:'Bencao Si Bian Lu',a:'清·周岩',ae:'Zhou Yan · Qing',d:'辨析药性争议，说理精深',de:'Analyzes disputed points in medicinal theory.',c:3},
+  {n:39,t:'神农本草经百种录',e:'Shennong Bencao Jing Bai Zhong Lu',a:'清·徐大椿',ae:'Xu Dachun · Qing',d:'精选百种药物，探究本源药性',de:'One hundred drugs traced back to their essential nature.',c:3},
+  {n:40,t:'中华本草',e:'Zhonghua Bencao (Chinese Materia Medica)',a:'现代·国家中医药管理局编',ae:'State Administration of TCM · Modern',d:'当代本草集大成，药物条目近九千味',de:'Contemporary compendium with nearly 9,000 drug entries.',c:3},
+  {n:41,t:'五十二病方',e:'Wu Shi Er Bing Fang (Recipes for Fifty-Two Ailments)',a:'佚名 / 战国',ae:'Anonymous · Warring States',d:'马王堆帛书，我国现存最早的医方著作',de:'Mawangdui silk manuscript; the earliest surviving formularies.',c:4},
+  {n:42,t:'肘后备急方',e:'Zhou Hou Bei Ji Fang (Handbook of Emergency Prescriptions)',a:'东晋·葛洪',ae:'Ge Hong · Eastern Jin',d:'急救验方集，"简便验廉"传统源头',de:'Emergency recipes: simple, effective and inexpensive.',c:4},
+  {n:43,t:'备急千金要方',e:'Bei Ji Qian Jin Yao Fang (Prescriptions Worth a Thousand Gold)',a:'唐·孙思邈',ae:'Sun Simiao · Tang',d:'载方五千余首，被誉为最早的临床百科全书',de:'Over 5,000 formulas; an early clinical encyclopedia.',c:4},
+  {n:44,t:'千金翼方',e:'Qian Jin Yi Fang (Supplement to the Thousand Gold)',a:'唐·孙思邈',ae:'Sun Simiao · Tang',d:'补充《千金要方》，尤重药物与老年医学',de:'Extends the earlier work, with emphasis on drugs and geriatrics.',c:4},
+  {n:45,t:'外台秘要',e:'Wai Tai Mi Yao (Arcane Essentials from the Imperial Library)',a:'唐·王焘',ae:'Wang Tao · Tang',d:'汇集唐以前方书，保存大量散佚文献',de:'Preserves many lost pre-Tang formularies.',c:4},
+  {n:46,t:'太平惠民和剂局方',e:'Taiping Huimin Heji Jufang',a:'北宋·陈师文等',ae:'Chen Shiwen et al. · Northern Song',d:'世界上第一部国家药局颁布的成药处方集',de:'The world’s first dispensatory issued by a state pharmacy bureau.',c:4},
+  {n:47,t:'圣济总录',e:'Sheng Ji Zong Lu (Complete Record of Holy Benevolence)',a:'北宋·官修',ae:'Imperial compilation · Northern Song',d:'大型官修方书，搜罗广博',de:'A large-scale official formulary of wide scope.',c:4},
+  {n:48,t:'三因极一病证方论',e:'San Yin Ji Yi Bing Zheng Fang Lun',a:'南宋·陈言',ae:'Chen Yan · Southern Song',d:'创"三因学说"，病因分类规范化',de:'Establishes the three causes of disease.',c:4},
+  {n:49,t:'医方集解',e:'Yi Fang Ji Jie',a:'清·汪昂',ae:'Wang Ang · Qing',d:'按功用分类方剂并解释配伍，方剂学经典',de:'Classifies formulas by function and explains their composition.',c:4},
+  {n:50,t:'汤头歌诀',e:'Tang Tou Ge Jue (Formula Rhymes)',a:'清·汪昂',ae:'Wang Ang · Qing',d:'歌诀体方剂入门书，便于记诵',de:'Mnemonic verses for learning formulas.',c:4},
+  {n:51,t:'脉经',e:'Mai Jing (Pulse Classic)',a:'西晋·王叔和',ae:'Wang Shuhe · Western Jin',d:'我国现存最早的脉学专著，规范脉象',de:'The earliest surviving monograph on pulse diagnosis.',c:5},
+  {n:52,t:'诸病源候论',e:'Zhu Bing Yuan Hou Lun (Origins and Symptoms of Diseases)',a:'隋·巢元方',ae:'Chao Yuanfang · Sui',d:'现存最早的病因证候学专著',de:'The earliest systematic study of etiology and symptomatology.',c:5},
+  {n:53,t:'察病指南',e:'Cha Bing Zhi Nan',a:'南宋·施发',ae:'Shi Fa · Southern Song',d:'早期诊法专著，重脉诊与病证对照',de:'An early diagnostics work linking pulse and symptoms.',c:5},
+  {n:54,t:'诊家枢要',e:'Zhen Jia Shu Yao',a:'元·滑寿',ae:'Hua Shou · Yuan',d:'脉学纲要，简明切要',de:'Concise essentials of pulse diagnosis.',c:5},
+  {n:55,t:'濒湖脉学',e:'Bin Hu Mai Xue',a:'明·李时珍',ae:'Li Shizhen · Ming',d:'二十七脉歌诀，脉学入门必读',de:'Twenty-seven pulse types in verse; a essential primer.',c:5},
+  {n:56,t:'三指禅',e:'San Zhi Chan',a:'清·周学霆',ae:'Zhou Xueting · Qing',d:'以脉理辨证，别有心得',de:'Pattern discrimination through pulse theory.',c:5},
+  {n:57,t:'四诊抉微',e:'Si Zhen Jue Wei',a:'清·林之翰',ae:'Lin Zhihan · Qing',d:'望闻问切四诊合参的系统著作',de:'A systematic study of the four examinations.',c:5},
+  {n:58,t:'望诊遵经',e:'Wang Zhen Zun Jing',a:'清·汪宏',ae:'Wang Hong · Qing',d:'专论望诊，色泽与形态并重',de:'Dedicated to inspection: complexion and form.',c:5},
+  {n:59,t:'辨舌指南',e:'Bian She Zhi Nan',a:'近代·曹炳章',ae:'Cao Bingzhang · Modern',d:'舌诊集大成之作',de:'A comprehensive guide to tongue diagnosis.',c:5},
+  {n:60,t:'中医诊断学',e:'Diagnostics of TCM',a:'现代·邓铁涛等',ae:'Deng Tietao et al. · Modern',d:'现代教材，规范四诊与辨证体系',de:'A standard textbook of the four examinations and differentiation.',c:5},
+  {n:61,t:'华氏中藏经',e:'Hua Shi Zhong Zang Jing',a:'托名华佗 / 东汉',ae:'Attributed to Hua Tuo · Eastern Han',d:'脏腑辨证早期著作，重视脏腑虚实',de:'An early work of organ-based differentiation.',c:6},
+  {n:62,t:'脾胃论',e:'Pi Wei Lun (Treatise on the Spleen and Stomach)',a:'金·李杲',ae:'Li Gao (Dongyuan) · Jin',d:'补土派奠基，倡"脾胃为后天之本"',de:'Foundation of the earth school: spleen and stomach as the root of post-natal life.',c:6},
+  {n:63,t:'内外伤辨惑论',e:'Nei Wai Shang Bian Huo Lun',a:'金·李杲',ae:'Li Gao · Jin',d:'分辨内伤与外感，纠误扶正',de:'Distinguishes internal injury from external contraction.',c:6},
+  {n:64,t:'兰室秘藏',e:'Lan Shi Mi Cang',a:'金·李杲',ae:'Li Gao · Jin',d:'脾胃学说临床运用，方药精当',de:'Clinical application of spleen-stomach theory.',c:6},
+  {n:65,t:'儒门事亲',e:'Ru Men Shi Qin',a:'金·张从正',ae:'Zhang Congzheng · Jin',d:'攻下派代表作，主"邪去则正安"',de:'Purgative school: expel the pathogen and upright returns.',c:6},
+  {n:66,t:'丹溪心法',e:'Dan Xi Xin Fa',a:'元·朱丹溪',ae:'Zhu Danxi · Yuan',d:'滋阴派临床代表作，影响深远',de:'Clinical masterwork of the yin-nourishing school.',c:6},
+  {n:67,t:'景岳全书',e:'Jing Yue Quan Shu',a:'明·张介宾',ae:'Zhang Jiebin · Ming',d:'温补派集大成，内科论述宏富',de:'Tonifying school compendium with vast internal medicine.',c:6},
+  {n:68,t:'医林改错',e:'Yi Lin Gai Cuo',a:'清·王清任',ae:'Wang Qingren · Qing',d:'重视解剖实证，创逐瘀诸方',de:'Anatomical emphasis and blood-stasis formulas.',c:6},
+  {n:69,t:'血证论',e:'Xue Zheng Lun',a:'清·唐容川',ae:'Tang Rongchuan · Qing',d:'血证专书，提出止血、消瘀、宁血、补血四法',de:'Blood disorders with four methods: stop, disperse, calm and tonify.',c:6},
+  {n:70,t:'医学衷中参西录',e:'Yi Xue Zhong Zhong Can Xi Lu',a:'近代·张锡纯',ae:'Zhang Xichun · Modern',d:'中西医结合先驱，方药多创新',de:'A pioneer of integrating Chinese and Western medicine.',c:6},
+  {n:71,t:'经效产宝',e:'Jing Xiao Chan Bao',a:'唐·昝殷',ae:'Zan Yin · Tang',d:'现存最早的产科专著',de:'The earliest surviving obstetrics monograph.',c:7},
+  {n:72,t:'妇人大全良方',e:'Fu Ren Da Quan Liang Fang',a:'南宋·陈自明',ae:'Chen Ziming · Southern Song',d:'妇科体系化奠基之作',de:'The foundational work that systematized gynecology.',c:7},
+  {n:73,t:'济阴纲目',e:'Ji Yin Gang Mu',a:'明·武之望',ae:'Wu Zhiwang · Ming',d:'妇科辨证与方药集大成',de:'A compendium of gynecological differentiation and formulas.',c:7},
+  {n:74,t:'傅青主女科',e:'Fu Qing Zhu Nü Ke',a:'清·傅山',ae:'Fu Shan · Qing',d:'妇科名家经验，方药简练效验',de:'A gynecological master’s concise and effective formulas.',c:7},
+  {n:75,t:'妇人规',e:'Fu Ren Gui',a:'明·张介宾',ae:'Zhang Jiebin · Ming',d:'《景岳全书》中妇科部分，重肾与命门',de:'The gynecology section of Jingyue’s complete work; kidney and mingmen.',c:7},
+  {n:76,t:'小儿药证直诀',e:'Xiao Er Yao Zheng Zhi Jue',a:'北宋·钱乙',ae:'Qian Yi · Northern Song',d:'儿科奠基作，创五脏辨证，六味地黄丸出处',de:'Pediatric foundation; five-organ differentiation and Liuwei Dihuang Wan.',c:7},
+  {n:77,t:'幼科发挥',e:'You Ke Fa Hui',a:'明·万密斋',ae:'Wan Mizhai · Ming',d:'儿科临床经验结晶',de:'The distilled clinical experience of pediatrics.',c:7},
+  {n:78,t:'幼幼集成',e:'You You Ji Cheng',a:'清·陈复正',ae:'Chen Fuzheng · Qing',d:'儿科诊疗集成，重望诊与指纹',de:'Pediatric diagnostics with emphasis on inspection and finger veins.',c:7},
+  {n:79,t:'针灸甲乙经',e:'Zhen Jiu Jia Yi Jing (A-B Classic of Acupuncture)',a:'西晋·皇甫谧',ae:'Huangfu Mi · Western Jin',d:'现存最早的针灸学专著，统一腧穴定位',de:'The earliest acupuncture monograph; standardizes acupoint location.',c:8},
+  {n:80,t:'铜人腧穴针灸图经',e:'Tong Ren Shu Xue Zhen Jiu Tu Jing',a:'北宋·王惟一',ae:'Wang Weiyi · Northern Song',d:'官修针灸标准，附铜人模型',de:'Official acupuncture standard illustrated with a bronze model.',c:8},
+  {n:81,t:'针灸资生经',e:'Zhen Jiu Zi Sheng Jing',a:'南宋·王执中',ae:'Wang Zhizhong · Southern Song',d:'结合临床经验的针灸专著',de:'An acupuncture work grounded in clinical experience.',c:8},
+  {n:82,t:'针经指南',e:'Zhen Jing Zhi Nan',a:'元·窦默',ae:'Dou Mo · Yuan',d:'子午流注与针刺手法要籍',de:'A key text on midnight-noon flow and needling techniques.',c:8},
+  {n:83,t:'针灸大成',e:'Zhen Jiu Da Cheng (Great Compendium of Acupuncture)',a:'明·杨继洲',ae:'Yang Jizhou · Ming',d:'针灸学集大成之作，流传最广',de:'The great compendium of acupuncture, most widely circulated.',c:8},
+  {n:84,t:'医宗金鉴·刺灸心法要诀',e:'Yizong Jinjian: Essential Methods of Acupuncture',a:'清·吴谦等',ae:'Wu Qian et al. · Qing',d:'官修教材，歌诀体便于学习',de:'An official textbook in mnemonic verse.',c:8},
+  {n:85,t:'小儿推拿秘旨',e:'Xiao Er Tui Na Mi Zhi',a:'明·龚廷贤',ae:'Gong Tingxian · Ming',d:'小儿推拿早期专著',de:'An early monograph on pediatric massage.',c:8},
+  {n:86,t:'厘正按摩要术',e:'Li Zheng An Mo Yao Shu',a:'清·张振鋆',ae:'Zhang Zhenjun · Qing',d:'推拿按摩集大成之作',de:'A compendium of massage and manipulative therapy.',c:8},
+  {n:87,t:'刘涓子鬼遗方',e:'Liu Juanzi Gui Yi Fang',a:'南朝·龚庆宣',ae:'Gong Qingxuan · Southern Dynasties',d:'现存最早的外科专著',de:'The earliest surviving surgical monograph.',c:9},
+  {n:88,t:'仙授理伤续断秘方',e:'Xian Shou Li Shang Xu Duan Mi Fang',a:'唐·蔺道人',ae:'Lin Daoren · Tang',d:'现存最早的伤科专著',de:'The earliest surviving traumatology monograph.',c:9},
+  {n:89,t:'外科正宗',e:'Wai Ke Zheng Zong',a:'明·陈实功',ae:'Chen Shigong · Ming',d:'外科集大成，重手术与医德',de:'A surgery compendium valuing both technique and ethics.',c:9},
+  {n:90,t:'外科证治全生集',e:'Wai Ke Zheng Zhi Quan Sheng Ji',a:'清·王维德',ae:'Wang Weide · Qing',d:'创阴阳辨证，名方阳和汤出处',de:'Yin-yang differentiation; source of Yanghe Tang.',c:9},
+  {n:91,t:'疡科心得集',e:'Yang Ke Xin De Ji',a:'清·高秉钧',ae:'Gao Bingjun · Qing',d:'外科辨证强调脏腑经络',de:'Surgical differentiation tied to organs and meridians.',c:9},
+  {n:92,t:'重楼玉钥',e:'Chong Lou Yu Yao',a:'清·郑宏纲',ae:'Zheng Honggang · Qing',d:'喉科名著，养阴清肺汤出处',de:'A throat-specialty classic; source of Yangyin Qingfei Tang.',c:9},
+  {n:93,t:'养生论',e:'Yang Sheng Lun (On Nourishing Life)',a:'三国魏·嵇康',ae:'Ji Kang · Wei',d:'魏晋养生思想名篇，主张形神兼养',de:'Wei-Jin classic on cultivating body and spirit together.',c:10},
+  {n:94,t:'寿亲养老新书',e:'Shou Qin Yang Lao Xin Shu',a:'宋·陈直',ae:'Chen Zhi · Song',d:'现存较早的老年养生专著',de:'An early monograph on care of the elderly.',c:10},
+  {n:95,t:'遵生八笺',e:'Zun Sheng Ba Jian',a:'明·高濂',ae:'Gao Lian · Ming',d:'文人养生百科，融导引、食疗、起居',de:'A literati lifestyle encyclopedia: movement, diet and daily routine.',c:10},
+  {n:96,t:'老老恒言',e:'Lao Lao Heng Yan',a:'清·曹廷栋',ae:'Cao Tingdong · Qing',d:'老年人起居调养的实用指南',de:'A practical guide to daily care in later life.',c:10},
+  {n:97,t:'临证指南医案',e:'Lin Zheng Zhi Nan Yi An',a:'清·叶桂',ae:'Ye Gui · Qing',d:'温病与内科医案经典，"久病入络"等观点影响深远',de:'Classical case records; the idea that chronic disease enters the collaterals.',c:11},
+  {n:98,t:'寓意草',e:'Yu Yi Cao',a:'明·喻昌',ae:'Yu Chang · Ming',d:'较早的医案专著，重辨证说理',de:'An early case-record work emphasizing differentiation.',c:11},
+  {n:99,t:'洄溪医案',e:'Hui Xi Yi An',a:'清·徐大椿',ae:'Xu Dachun · Qing',d:'医案精辟，常直指时医流弊',de:'Incisive cases, candid about contemporary errors.',c:11},
+  {n:100,t:'冷庐医话',e:'Leng Lu Yi Hua',a:'清·陆以湉',ae:'Lu Yitian · Qing',d:'医话名著，记临证见闻与学术辨析',de:'Medical notes recording clinical experience and scholarly debate.',c:11}
+];
+
+const BOOK_CATS_ZH = ['医经基础','伤寒金匮','温病疫病','本草药学','方剂方书','诊法辨证','内科杂病','妇科儿科','针灸推拿','外科伤科','养生导引','医案医话'];
+
+let bookLang = 'zh';
+let activeCat = -1;
+let currentDict = null;
+
+function renderBookFilters() {
+  const wrap = document.getElementById('libFilters');
+  if (!wrap) return;
+  wrap.textContent = '';
+  const labels = [currentDict && currentDict.lib_all || 'All'];
+  for (let i = 1; i <= 12; i++) labels.push(currentDict && currentDict['lib_cat' + i] || BOOK_CATS_ZH[i - 1]);
+  labels.forEach(function (label, idx) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'lib-filter';
+    btn.textContent = label;
+    btn.setAttribute('aria-pressed', String(idx - 1 === activeCat));
+    btn.addEventListener('click', function () {
+      activeCat = idx - 1;
+      renderBookFilters();
+      renderBooks();
+    });
+    wrap.appendChild(btn);
+  });
+}
+
+function renderBooks() {
+  const grid = document.getElementById('libGrid');
+  if (!grid) return;
+  const input = document.getElementById('bookSearch');
+  const q = ((input && input.value) || '').trim().toLowerCase();
+  const list = BOOKS.filter(function (b) {
+    const catOk = activeCat < 0 || b.c === activeCat;
+    const hay = (b.t + ' ' + b.e + ' ' + b.a + ' ' + b.ae + ' ' + b.d + ' ' + b.de).toLowerCase();
+    return catOk && (!q || hay.indexOf(q) >= 0);
+  });
+  grid.textContent = '';
+  list.forEach(function (b) {
+    const card = document.createElement('article');
+    card.className = 'book';
+    const top = document.createElement('div'); top.className = 'book-top';
+    const no = document.createElement('span'); no.className = 'book-no'; no.textContent = String(b.n).padStart(3, '0');
+    const cat = document.createElement('span'); cat.className = 'book-cat';
+    cat.textContent = currentDict && currentDict['lib_cat' + (b.c + 1)] || BOOK_CATS_ZH[b.c];
+    top.appendChild(no); top.appendChild(cat);
+    const title = document.createElement('h3'); title.className = 'book-title'; title.textContent = bookLang === 'zh' ? b.t : b.e;
+    const alt = document.createElement('div'); alt.className = 'book-alt'; alt.textContent = bookLang === 'zh' ? b.e : b.t;
+    const meta = document.createElement('div'); meta.className = 'book-meta'; meta.textContent = bookLang === 'zh' ? b.a : b.ae;
+    const desc = document.createElement('p'); desc.className = 'book-desc'; desc.textContent = bookLang === 'zh' ? b.d : b.de;
+    card.appendChild(top); card.appendChild(title); card.appendChild(alt); card.appendChild(meta); card.appendChild(desc);
+    grid.appendChild(card);
+  });
+  const count = document.getElementById('libCount');
+  if (count) count.textContent = String(currentDict && currentDict.lib_count || 'Showing {n}').replace('{n}', list.length);
+  const empty = document.getElementById('libEmpty');
+  if (empty) empty.hidden = list.length > 0;
+}
+
+function applyLang(lang) {
+  const base = I18N[lang] || I18N.zh;
+  const extra = I18N_POS[lang] || I18N_POS.zh;
+  const more = I18N_FUTURE[lang] || I18N_FUTURE.zh;
+  const lib = I18N_LIBRARY[lang] || I18N_LIBRARY.zh;
+  const dict = Object.assign({}, base, extra, more, lib);
+  currentDict = dict;
+  bookLang = I18N_LIBRARY[lang] ? lang : 'zh';
+  document.documentElement.lang = lang;
+  document.documentElement.dir = (lang === 'ar') ? 'rtl' : 'ltr';
+  document.querySelectorAll('[data-i18n]').forEach(function (el) {
+    const key = el.getAttribute('data-i18n');
+    if (dict[key] !== undefined) el.textContent = dict[key];
+  });
+  const search = document.getElementById('bookSearch');
+  if (search) search.placeholder = dict.lib_search_ph || 'Search books…';
+  renderBookFilters();
+  renderBooks();
+  document.getElementById('langSel').value = I18N[lang] ? lang : 'zh';
+  try { localStorage.setItem('tcmLang', lang); } catch (e) {}
+}
+
+function applyStyle(style) {
+  const valid = ['ink', 'village', 'cosmos'].indexOf(style) >= 0 ? style : 'ink';
+  document.body.setAttribute('data-style', valid);
+  document.querySelectorAll('[data-style-btn]').forEach(function (b) {
+    b.setAttribute('aria-pressed', String(b.getAttribute('data-style-btn') === valid));
+  });
+  try { localStorage.setItem('tcmStyle', valid); } catch (e) {}
+}
+
+document.getElementById('langSel').addEventListener('change', function (e) { applyLang(e.target.value); });
+document.getElementById('bookSearch').addEventListener('input', renderBooks);
+document.querySelectorAll('[data-style-btn]').forEach(function (b) {
+  b.addEventListener('click', function () { applyStyle(b.getAttribute('data-style-btn')); });
+});
+
+const copyBtn = document.getElementById('copyCA');
+copyBtn.addEventListener('click', function () {
+  const text = document.getElementById('caText').textContent.trim();
+  function done() { const old = copyBtn.textContent; copyBtn.textContent = '✓ Copied'; setTimeout(function () { copyBtn.textContent = old; }, 1600); }
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(done).catch(function () { fallback(); });
+  } else { fallback(); }
+  function fallback() {
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); done(); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+});
+
+(function init() {
+  let lang = 'zh', style = 'ink';
+  try {
+    lang = localStorage.getItem('tcmLang') || 'zh';
+    style = localStorage.getItem('tcmStyle') || 'ink';
+  } catch (e) {}
+  applyLang(lang);
+  applyStyle(style);
+})();
+</script>
+</body>
+</html>
